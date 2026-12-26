@@ -1,0 +1,150 @@
+{
+  "activeMemoryMerge": false,
+  "archivalOnly": true,
+  "collisionNotes": {
+    "BL-009": "legacy ledger first-collected-trick-provenance-erasure vs active dedicated-ci-excludes-new-regressions",
+    "BL-010": "legacy browser-resume-selector-on-game-route; active Game400 invalid action",
+    "BL-011": "legacy mobile-felt-table-intentionally-hidden-sidebar; active owner rule Game400",
+    "BL-012": "legacy current-source-vs-older-pages-release; active forged terminal flags",
+    "BL-014": "legacy chess clock vs cosmetic UI; active Game400 ghost history"
+  },
+  "currentActiveLessonsBlob": "b8f2c7f028f76c3767302b4e2408eda95ecfe370",
+  "destinationBaseCommit": "dc6b1df9b561ce6ef808ab02834c0ddac0926ddc",
+  "destinationRepo": "ibraheemodeh/Brain",
+  "files": {
+    "brian-memory/2026-12-05-browser-ci-postmortem.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-browser-ci-postmortem.md",
+      "bytes": 4202,
+      "gitBlobSha1": "3df11a6e938901ae564d4fa3b682d08c907a15c0",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-browser-ci-postmortem.md",
+      "sha256": "dc560b2c34d192d2a66aae791f002e64ffbdc8125bfe10f6f1311d2080f59969"
+    },
+    "brian-memory/2026-12-05-chess-clock-theme-qa-lesson.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-chess-clock-theme-qa-lesson.md",
+      "bytes": 3056,
+      "gitBlobSha1": "90b6ea0cb9c3978663dedf4663806e5d8efe14fe",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-chess-clock-theme-qa-lesson.md",
+      "sha256": "1f583b6885e019a30431b16cb19a14caa4368bfe8b76cf2427042b96d45f727a"
+    },
+    "brian-memory/2026-12-05-chess-qa-replay-complexity.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-chess-qa-replay-complexity.md",
+      "bytes": 1849,
+      "gitBlobSha1": "38503b5e7ee5521b3993e35e53baaed897b888fc",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-chess-qa-replay-complexity.md",
+      "sha256": "f38f4fb46244bf99957837fb77dbceb789bc31aebb04ef37841df3463cd151fb"
+    },
+    "brian-memory/2026-12-05-game03-400-provisional-ruling-and-legacy-migration.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-game03-400-provisional-ruling-and-legacy-migration.md",
+      "bytes": 3871,
+      "gitBlobSha1": "389080f84ad07cbd4c348f9ad882f6e95c0b1687",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-game03-400-provisional-ruling-and-legacy-migration.md",
+      "sha256": "e6e294890501b3f3de7ffe3ad9e563b2a4278caf19efb30ff84d116d86e45e42"
+    },
+    "brian-memory/2026-12-05-game46-undo-and-invalid-move-atomicity.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-game46-undo-and-invalid-move-atomicity.md",
+      "bytes": 4447,
+      "gitBlobSha1": "7c67dbddc99609a7b160d9097cba104162de3edb",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-game46-undo-and-invalid-move-atomicity.md",
+      "sha256": "0c1ee94e0d09a4cdb7e34bb29cc8e6bced7c6fb74cfbe59d33a9f5daf61df61a"
+    },
+    "brian-memory/2026-12-05-game50-bot-atomic-rng.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-game50-bot-atomic-rng.md",
+      "bytes": 1941,
+      "gitBlobSha1": "ba1b1b2a84ee650a9875123149ecdbe199c74e41",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-game50-bot-atomic-rng.md",
+      "sha256": "b62a9dcfef369f3cba07df226dfbc5c001f3f7f9441236ad327bb1dd39006b5f"
+    },
+    "brian-memory/2026-12-05-game50-cell-clock-validation.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-game50-cell-clock-validation.md",
+      "bytes": 2376,
+      "gitBlobSha1": "04aedf8cb43c4021cbbda4005988afbcf1cd9360",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-game50-cell-clock-validation.md",
+      "sha256": "ea9ad4badb8871b75b374f721809983967776f6e00c0c06752705419622973a3"
+    },
+    "brian-memory/2026-12-05-solitaire-deck-identity-and-immutable-clocks.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-solitaire-deck-identity-and-immutable-clocks.md",
+      "bytes": 10654,
+      "gitBlobSha1": "d9eccf8b0a1d34f4d855b19f767f0caa7c2b2623",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-solitaire-deck-identity-and-immutable-clocks.md",
+      "sha256": "e74fa41eb11f82959690db47bc3b55552147f3ffd915e248e45df9e7c42201ef"
+    },
+    "brian-memory/2026-12-05-tawla31-physical-save-integrity.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-tawla31-physical-save-integrity.md",
+      "bytes": 6360,
+      "gitBlobSha1": "6a554961c716860fe69650d2b7982a86f4ce483b",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-tawla31-physical-save-integrity.md",
+      "sha256": "e8eff21f9ddb4fab78ce95d45e31080b0286b60b3a0dbc35a02d09702afc1aa9"
+    },
+    "brian-memory/2026-12-05-trix-04-08-resume-root-cause.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-05-trix-04-08-resume-root-cause.md",
+      "bytes": 2823,
+      "gitBlobSha1": "0f3e47cb6708030fcd75a5cf52aa88b0acc88d2a",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-05-trix-04-08-resume-root-cause.md",
+      "sha256": "c732c93853c57b49639a87c1d0226dcb968cd56c6d6076d1ce02cf77c1d09f81"
+    },
+    "brian-memory/2026-12-07-card-badges-outside-visual-qa.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-07-card-badges-outside-visual-qa.md",
+      "bytes": 1948,
+      "gitBlobSha1": "cd8b2da2d6a49abde53989ed6d39a7b6f238489c",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-07-card-badges-outside-visual-qa.md",
+      "sha256": "d4c2f33102d531b5255d8f9541698983afe93bd42263adfb45fca56e9b5b1026"
+    },
+    "brian-memory/2026-12-07-kout-serialization-bool-lesson.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-07-kout-serialization-bool-lesson.md",
+      "bytes": 1807,
+      "gitBlobSha1": "bbca3d6d4d644e745e6953469fe137cc40e2a434",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-07-kout-serialization-bool-lesson.md",
+      "sha256": "d310e7343384e304ac08621d96f6402869310319f9010b1f001f5c47ea7c0ffd"
+    },
+    "brian-memory/2026-12-07-scorecard-beside-last-trick.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-07-scorecard-beside-last-trick.md",
+      "bytes": 1672,
+      "gitBlobSha1": "35b7fe81c9786ee0ad4449a25b07886919bf79fc",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-07-scorecard-beside-last-trick.md",
+      "sha256": "ae9bb5103f14aaaf2ce4bbc551d49c1ca7b9547a30ca2a62751992b45f3266ef"
+    },
+    "brian-memory/2026-12-07-trix-kingdom-auto-next-lifecycle.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/2026-12-07-trix-kingdom-auto-next-lifecycle.md",
+      "bytes": 2540,
+      "gitBlobSha1": "e5e158c224b57fbdff6a2f1d2e951de6e2eb211d",
+      "mode": "100644",
+      "originalPath": "brian-memory/2026-12-07-trix-kingdom-auto-next-lifecycle.md",
+      "sha256": "5933b21fe965486f65a5d09f2991e5e6153f540a3fad6182186cf650ea207f25"
+    },
+    "brian-memory/PROJECT_TREE_FATTET_50_20261205.md": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/brian-memory/PROJECT_TREE_FATTET_50_20261205.md",
+      "bytes": 11187,
+      "gitBlobSha1": "32f350c3667ae27a532bb4e53c4b289bc495e956",
+      "mode": "100644",
+      "originalPath": "brian-memory/PROJECT_TREE_FATTET_50_20261205.md",
+      "sha256": "ee1a734e508cabca031d2603684b4b88443c558da0f7d20014712d5da0cb1da7"
+    },
+    "docs/BRIAN_LEARNING_LEDGER.json": {
+      "archivePath": "archive/legacy-fattet/brian-memory-dd8fb6b3256f35133a9f705ad4ec1dba7d88d997/docs/BRIAN_LEARNING_LEDGER.json",
+      "bytes": 9437,
+      "gitBlobSha1": "de769077d324e977edc8cdd6dfe2133b0316a9ef",
+      "mode": "100644",
+      "originalPath": "docs/BRIAN_LEARNING_LEDGER.json",
+      "sha256": "3d4cdf6c7541e5c4fa44d78effd67437f836b3d6ee49cd3b52180099dda93a5b"
+    }
+  },
+  "rawSourceFileCount": 16,
+  "runtimeExecution": false,
+  "sourceCommit": "dd8fb6b3256f35133a9f705ad4ec1dba7d88d997",
+  "sourceRef": "brian/memory",
+  "sourceRepo": "ibraheemodeh/fattet-l3bet",
+  "sourceTree": "a9b20f5b5dfd43d4504ae01fad41875b36ebfdf0"
+}

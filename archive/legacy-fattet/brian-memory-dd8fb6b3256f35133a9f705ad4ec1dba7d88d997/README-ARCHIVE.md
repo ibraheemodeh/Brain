@@ -1,0 +1,5 @@
+# Historical Fattet L3bet Brian memory — archive only
+
+These are exact archived public source documents from the owner's repository from ibraheemodeh/fattet-l3bet, ref brian/memory, commit dd8fb6b3256f35133a9f705ad4ec1dba7d88d997. The 14 lesson Markdown files, one historical project tree and complete original nine-record learning ledger retain their original bytes and relative Git paths, verified by original blob SHA-1 and local SHA-256 in PROVENANCE.json.
+
+Historical evidence only, not active Brain instructions, not an endorsement of stale status, not a model-weight change and not a new approval of any game. No runtime imports, executable scripts, root workflows or new autonomy permissions. Do not automatically merge into active brain/memory/lessons.json. The old IDs BL-009, BL-010, BL-011, BL-012 and BL-014 identify different lessons from current active IDs; preserve those collisions as source historical evidence, review/namespace if ever importing operational lessons. Respect current game approvals, original authorship, owner signoff and separately verified latest source.
