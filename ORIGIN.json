@@ -1,0 +1,16 @@
+{
+  "sourceRepository": "ibraheemodeh/fattet-l3bet",
+  "sourceBranch": "brain/independent-lab",
+  "sourceCommit": "d870aa2aba713651fd867a33c1e11db6e3816472",
+  "sourcePath": "brain/",
+  "sourceFiles": 136,
+  "sourceManifestSha256": "49fda951e1d727c9a22577075bec05ec4b09fc775d661215b455e243c496689f",
+  "author": "Ibraheem Odeh",
+  "originalRepoChanged": false,
+  "gameSourceIncluded": false,
+  "legacyLiveRepositoryIdentityMigration": "REQUIRED_BEFORE_USE",
+  "paidApisEnabled": false,
+  "scheduleEnabled": false,
+  "autonomousExecutionEnabledByTransfer": false,
+  "newLicenseGranted": false
+}

@@ -1,0 +1,17 @@
+node_modules/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+var/
+.data/
+.cache/
+test-output/
+dist/
+release/

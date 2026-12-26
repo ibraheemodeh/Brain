@@ -1,0 +1,14 @@
+{
+  "name": "brain-standalone",
+  "version": "0.0.0-transfer",
+  "private": true,
+  "description": "Exact published Brain baseline; offline verification only",
+  "author": "Ibraheem Odeh",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test brain/test/*.test.cjs",
+    "check": "node brain/bin/brain.cjs check"
+  }
+}
