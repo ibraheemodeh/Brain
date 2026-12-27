@@ -201,7 +201,7 @@ function stats(j,currentSource=j.source){
   reviewStatus,reviewVersion:liveReview?.version??null,ownerApproved:false,implementationAuthorized:false,releaseAuthorized:false,
   recordedMs:done.reduce((n,e)=>n+Math.max(0,e.endMs-e.startMs),0),
   tokens:j.events.length&&j.events.every(e=>e.tokens!==null)?j.events.reduce((n,e)=>n+e.tokens,0):null,
-  updated:j.updated};
+  roleHistory:require('./role-history.cjs').roleHistory(j,currentSource),updated:j.updated};
 }
 function latest(dir=home,currentSource){
  if(!fs.existsSync(file(dir)))return null;
