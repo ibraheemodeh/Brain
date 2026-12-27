@@ -3,6 +3,7 @@
 // notes, task text, project scope, provider identity and arbitrary strings.
 // A persisted STARTED record is not a heartbeat or a claim of live activity.
 const manifest=require('../team/roles.json');
+const {carry}=require('./coordination.cjs');
 const roles=[...manifest.roles.map(r=>r.id),'brian'];
 const phases=new Set(['STARTED','DONE','FAILED','INTERRUPTED']);
 const nonnegative=v=>Number.isSafeInteger(v)&&v>=0;
@@ -34,6 +35,13 @@ function roleHistory(j,currentSource=j?.source){
   function recordDecision(round,phase,container,pin=null){
    const output=own(container,role);
    if(output===null||output===undefined)return;
+   // A carried report has its one real decision in its original round.
+   // The engine checks the archived evidence before exposing final metrics.
+   if(phase==='proposal'&&round>0){
+    try{
+     if(carry(j,round).includes(role)&&JSON.stringify(output)===JSON.stringify(j.history[round-1][role]))return;
+    }catch{/* malformed input stays subject to the normal evidence check */}
+   }
    const d=own(output,'decision');
    const events=recorded.filter(e=>e.round===round&&e.phase===phase);
    const issue=reason=>issues.push({round,phase,reason});

@@ -1,0 +1,45 @@
+name: Brain offline team and experience checks
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/brain-coordination-once.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: >-
+      github.repository == 'ibraheemodeh/Brain' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.event.before == 'a9621e3e2b2c06c152634f2bc43d8c9963537dc3' &&
+      github.event.head_commit.message == 'Brain: route reviews by task, verify specialist samples and replay scoped regressions [coord-a9621e3]' &&
+      github.run_attempt == '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify exact source and offline fixture suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA a9621e3e2b2c06c152634f2bc43d8c9963537dc3"
+          test "$(git diff --name-status --no-renames 'a9621e3e2b2c06c152634f2bc43d8c9963537dc3' HEAD)" = "$(printf 'A\t.github/workflows/brain-coordination-once.yml\nA\tbrain/bin/coordination-demo.cjs\nM\tbrain/team/program-tree.cjs\nA\tbrain/test/coordination-benchmark.test.cjs\nA\tbrain/test/coordination.test.cjs\nA\tbrain/v3/coordination.cjs\nM\tbrain/v3/engine.cjs\nM\tbrain/v3/role-history.cjs\nA\tbrain/v3/specialists.cjs')"
+          node --test --test-reporter=tap brain/test/*.test.cjs | tee "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# tests 402' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# pass 402' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# cancelled 0' "$RUNNER_TEMP/brain-team-reference.log"
+          node brain/bin/brain.cjs check
+          node brain/bin/tasks.cjs check

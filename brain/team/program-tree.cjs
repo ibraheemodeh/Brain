@@ -23,6 +23,10 @@ function candidatePacket(job){
  const draft=normalizeTree(job.outputs.architect.tree);
  const reports=Object.fromEntries(required.map(r=>[r,{decision:job.outputs[r].decision,summary:job.outputs[r].summary}]));
  const content={schema:SCHEMA,jobId:job.id,source:job.source,task:job.task,round:job.round,scope:job.scope,model:job.model,identity:job.identity,workflowVersion:job.workflowVersion,correctionObjections:job.feedback??[],draft,tree,reports};
+ if(job.dispatchPolicy==='coordination-v1'){
+  content.taskContractVersion=job.taskContractVersion;
+  if(job.spec)content.sample=job.spec;
+ }
  const digest=createHash('sha256').update(JSON.stringify(content),'utf8').digest('hex');
  return {schema:SCHEMA,version:'sha256:'+digest,content};
 }
