@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_REVIEW_ONLY",
+  "drafts": [
+    {
+      "id": "DESIGN-EVIDENCE-DRIVEN-MOTION-v1",
+      "signature": "live-dashboard-animation-claims-unverified-activity",
+      "title": "Truthful activity visualization",
+      "failure": "A visual status or movement may imply work that was not observed.",
+      "rootCause": "An animation timer and a confirmed activity report are treated as interchangeable.",
+      "prevention": "Move only on a new, confirmed event between known states; display unknown or stale reports explicitly; do not replay initial or duplicate events as live activity.",
+      "reuseCheck": "Check duplicate, absent, stale, reduced-motion and replay cases."
+    },
+    {
+      "id": "QA-NEGATIVE-BOUNDARY-WITNESS-v1",
+      "signature": "negative-test-wrong-rejection-boundary",
+      "title": "Witness the intended rejection",
+      "failure": "A broad negative assertion passes when an earlier unrelated guard rejects the fixture.",
+      "rootCause": "The test accepts arbitrary rejection instead of reaching the intended boundary.",
+      "prevention": "Satisfy prior guards; assert precise rejection and unchanged durable state; prove a valid control reaches the same boundary, and a mutation of the intended guard fails the strong test.",
+      "reuseCheck": "Check intended guard, earlier guard, positive control and unchanged state."
+    },
+    {
+      "id": "QA-COVERAGE-UNION-v1",
+      "signature": "test-execution-count-inflates-mode-specific-coverage",
+      "title": "Count unique obligations",
+      "failure": "Repeated executions and mode skips inflate apparent coverage.",
+      "rootCause": "Execution counters are conflated with unique obligations and scope.",
+      "prevention": "Predeclare scoped unique obligations; bind evidence to source and mode, deduplicate and distinguish pass, fail, skip, conflicting and missing results.",
+      "reuseCheck": "Check duplicate executions, different modes, skips and unmet obligations."
+    },
+    {
+      "id": "QA-DURABLE-RUN-EVIDENCE-v1",
+      "signature": "zero-exit-with-missing-durable-test-proof",
+      "title": "Require durable run completion",
+      "failure": "Exit zero can coincide with missing final test logs.",
+      "rootCause": "Process exit status alone is treated as final evidence.",
+      "prevention": "Require independently retained checked run manifest, observed completion footer, exact scoped results and exit status; missing evidence remains partial or unverified.",
+      "reuseCheck": "Check missing log, unknown footer, duplicate outcomes, mismatch, failure and skip."
+    },
+    {
+      "id": "QA-ORTHOGONAL-LIFECYCLE-POLICY-v1",
+      "signature": "injected-dependency-conflated-with-synthetic-side-effect-policy",
+      "title": "Separate mode and ownership",
+      "failure": "Injected dependencies can unintentionally suppress normal side effects.",
+      "rootCause": "Dependency ownership and execution policy use one flag.",
+      "prevention": "Model execution mode, authorized side effects and ownership independently; dispose only owned resources; test independent flag combinations and incorrect conflations.",
+      "reuseCheck": "Check normal injected use, synthetic suppression, resource ownership and repeated close."
+    },
+    {
+      "id": "QA-TOOLCHAIN-ENTRY-PREFLIGHT-v1",
+      "signature": "verified-project-lock-does-not-prove-runner-bootstrap",
+      "title": "Prove runner entry before large tests",
+      "failure": "Verified project dependencies do not establish runner bootstrap readiness.",
+      "rootCause": "Tool and plugin dependency entry is mistaken for app lock verification.",
+      "prevention": "Prove small synthetic runner entry through exact mode, required hooks and tool identity before large suite; changing scope invalidates readiness; setup failure stays separate from test result.",
+      "reuseCheck": "Check tool bootstrap missing, hook missing, wrong mode, stale identity and successful entry."
+    }
+  ]
+}
