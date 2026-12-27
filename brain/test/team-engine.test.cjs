@@ -145,3 +145,157 @@ test('solo remains draft-only and cannot create owner approval packet',async t=>
  const j=await db.work({source,connect:fake(async(p,r)=>reply(r))});
  assert.equal(j.ownerReview,null);assert.equal(latest(dir).reviewStatus,'DRAFT_ONLY');assert.equal(latest(dir).implementationAuthorized,false);
 });
+
+test('parallel peers and interrupted retries share one exact stage handoff and task contract',async t=>{
+ const {db,add}=setup(t); const {id}=add();
+ const inputs=new Map();
+ let calls=0;
+ const capture=(p,r)=>{
+  const value=JSON.parse(p.split('\n').at(-1));
+  if(!inputs.has(r))inputs.set(r,[]);
+  inputs.get(r).push(value);return value;
+ };
+ const first=await db.work({source,id,connect:fake(async(p,r)=>{
+  capture(p,r);
+  if(r==='designer')return {text:'invalid'};
+  return reply(r);
+ })});
+ assert.equal(first.status,'PAUSED');
+ const j=await db.work({source,id,connect:fake(async(p,r)=>{
+  capture(p,r);calls++;return reply(r);
+ })});
+ assert.equal(j.status,'PROPOSAL');
+ const dev=inputs.get('developer')[0],design=inputs.get('designer');
+ assert.deepEqual(dev,design[0]);assert.deepEqual(design[0],design[1]);
+ assert.deepEqual(dev.priorReports.map(x=>x[0]),['researcher','architect']);
+ assert.deepEqual(inputs.get('qa')[0],inputs.get('auditor')[0]);
+ assert.deepEqual(inputs.get('qa')[0].priorReports.map(x=>x[0]),['researcher','architect','developer','designer']);
+ assert.deepEqual(inputs.get('brian')[0].priorReports.map(x=>x[0]),['researcher','architect','developer','designer','qa','auditor','documentation']);
+ assert.equal(inputs.get('developer').length,1);
+ assert.equal(calls,12); // five remaining initial roles and seven final reviews
+ for(const [role,items] of inputs)for(const packet of items){
+  const version=role.startsWith('review:')?packet.taskContractVersion:packet.taskContract.version;
+  assert.equal(version,j.taskContractVersion);
+  if(!role.startsWith('review:')){
+   assert.equal(packet.taskContract.content.source,source);
+   assert.equal(packet.taskContract.content.task,'private task');
+   assert.equal(packet.taskContract.content.jobId,id);
+   assert.equal(packet.historicalNoteNotAuthority,undefined);
+  }else assert.equal(packet.reviewVersion,j.ownerReview.version);
+ }
+ assert.ok(j.events.every(e=>e.taskContractVersion===j.taskContractVersion&&/^sha256:[a-f0-9]{64}$/.test(e.handoffVersion)));
+ assert.equal(j.implementationAuthorized,false);
+});
+test('correction objections ordered by workflow and one task contract survives all rounds',async t=>{
+ const {db,add}=setup(t);add();
+ let round=0;const contracts=new Set(),feedback=[];
+ const j=await db.work({source,connect:fake(async(p,r)=>{
+  const packet=JSON.parse(p.split('\n').at(-1));
+  if(!r.startsWith('review:')){
+   contracts.add(packet.taskContract.version);
+   round=packet.round;
+   if(r==='researcher')feedback.push(packet.correctionObjections);
+  }
+  if(!round&&r==='developer'){await new Promise(resolve=>setImmediate(resolve));return reply('dev conflict','BLOCK');}
+  if(!round&&r==='designer')return reply('design conflict','BLOCK');
+  return reply(r);
+ })});
+ assert.equal(j.status,'PROPOSAL');assert.equal(j.round,1);
+ assert.equal(contracts.size,1);
+ assert.deepEqual(feedback[1],[['developer','dev conflict'],['designer','design conflict']]);
+ assert.equal(j.ownerReview.implementationAuthorized,false);
+});
+function mutateFixture(dir,id,fn){
+ const sqlite=new (require('node:sqlite').DatabaseSync)(path.join(dir,'work.sqlite'));
+ try{
+  const job=JSON.parse(sqlite.prepare('SELECT body FROM jobs WHERE id=?').get(id).body);
+  fn(job);sqlite.prepare('UPDATE jobs SET body=? WHERE id=?').run(JSON.stringify(job),id);
+ }finally{sqlite.close();}
+}
+test('changed task contract blocks before provider connection',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();
+ mutateFixture(dir,id,j=>{j.task+=' altered';});let calls=0;
+ const j=await db.work({source,id,connect:async()=>{calls++;throw Error('must not connect');}});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.lastError,'TASK_CONTRACT_MISMATCH');assert.equal(calls,0);assert.equal(j.ownerReview,null);
+});
+test('changed completed report cannot be reused after pause',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();
+ const first=await db.work({source,id,connect:fake(async(p,r)=>r==='designer'?{text:'invalid'}:reply(r))});
+ assert.equal(first.status,'PAUSED');
+ mutateFixture(dir,id,j=>{j.outputs.developer.summary='manually changed';});
+ let calls=0;
+ const j=await db.work({source,id,connect:fake(async(p,r)=>{calls++;return reply(r);})});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.lastError,'TEAM_HANDOFF_MISMATCH');assert.equal(j.ownerReview,null);assert.equal(calls,0);
+});
+test('same run resumes final peer reviews without stale or duplicated review evidence',async t=>{
+ const {db,add}=setup(t);const {id}=add();
+ const first=await db.work({source,id,connect:fake(async(p,r)=>r==='review:architect'?{text:'invalid'}:reply(r))});
+ assert.equal(first.status,'PAUSED');
+ const j=await db.work({source,id,connect:fake(async(p,r)=>reply(r))});
+ assert.equal(j.status,'PROPOSAL');assert.equal(j.events.length,16);
+ assert.equal(j.attempts['0-review:researcher'],1);assert.equal(j.attempts['0-review:architect'],2);
+ assert.equal(Object.keys(j.ownerReview.reviews).length,7);
+ assert.ok(j.events.filter(e=>e.role.startsWith('review:')).every(e=>e.handoffVersion===j.ownerReview.version));
+ assert.equal(j.ownerReview.ownerApproved,false);
+});
+
+test('stale FAILED proposal handoff cannot be retried',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();
+ const first=await db.work({source,id,connect:fake(async(p,r)=>r==='designer'?{text:'invalid'}:reply(r))});
+ assert.equal(first.status,'PAUSED');
+ mutateFixture(dir,id,j=>{j.events.find(e=>e.role==='designer').handoffVersion='sha256:'+'0'.repeat(64);});
+ let calls=0;
+ const j=await db.work({source,id,connect:fake(async(p,r)=>{calls++;return reply(r);})});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.lastError,'TEAM_HANDOFF_MISMATCH');assert.equal(calls,0);
+});
+test('stale interrupted proposal cannot be retried after STARTED recovery',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();
+ const first=await db.work({source,id,connect:fake(async(p,r)=>r==='designer'?{text:'invalid'}:reply(r))});
+ assert.equal(first.status,'PAUSED');
+ mutateFixture(dir,id,j=>{const e=j.events.find(e=>e.role==='designer');e.state='STARTED';
+  delete e.endMs;delete e.failure;e.taskContractVersion='sha256:'+'0'.repeat(64);j.status='RUNNING';});
+ let calls=0;
+ const j=await db.work({source,id,connect:fake(async(p,r)=>{calls++;return reply(r);})});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.events.find(e=>e.role==='designer').state,'INTERRUPTED');
+ assert.equal(j.lastError,'TEAM_HANDOFF_MISMATCH');assert.equal(calls,0);
+});
+test('stale FAILED final review cannot be retried against a different candidate digest',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();
+ const first=await db.work({source,id,connect:fake(async(p,r)=>r==='review:architect'?{text:'invalid'}:reply(r))});
+ assert.equal(first.status,'PAUSED');
+ mutateFixture(dir,id,j=>{j.events.find(e=>e.role==='review:architect').handoffVersion='sha256:'+'0'.repeat(64);});
+ let calls=0;
+ const j=await db.work({source,id,connect:fake(async(p,r)=>{calls++;return reply(r);})});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.lastError,'TEAM_HANDOFF_MISMATCH');assert.equal(j.ownerReview,null);assert.equal(calls,0);
+});
+test('malformed transition or attempt count mismatch fails closed before reusing group',async t=>{
+ for(const mutate of [
+  j=>{j.attempts['0-designer']=2;},
+  j=>{const e=j.events.find(e=>e.role==='designer');e.state='INTERRUPTED';},
+  j=>{const e=j.events.find(e=>e.role==='designer');e.state='DONE';},
+  j=>{j.events.find(e=>e.role==='designer').endMs=-1;},
+  j=>{j.events.find(e=>e.role==='designer').outputVersion='sha256:'+'1'.repeat(64);}
+ ]){
+  const {db,dir,add}=setup(t);const {id}=add();
+  const first=await db.work({source,id,connect:fake(async(p,r)=>r==='designer'?{text:'invalid'}:reply(r))});
+  assert.equal(first.status,'PAUSED');mutateFixture(dir,id,mutate);
+  let calls=0;
+  const j=await db.work({source,id,connect:fake(async(p,r)=>{calls++;return reply(r);})});
+  assert.equal(j.status,'BLOCKED');assert.equal(j.lastError,'TEAM_HANDOFF_MISMATCH');assert.equal(calls,0);
+ }
+});
+test('unknown role keys, extra attempt roles or stale owner authority flags refuse before provider',async t=>{
+ for(const mutate of [
+  j=>{j.outputs.unknown={decision:'OK',summary:'fake'};},
+  j=>{j.reviews.unknown={decision:'OK',summary:'fake'};},
+  j=>{j.attempts['0-unknown']=1;},
+  j=>{j.ownerApproved=true;},j=>{j.implementationAuthorized=true;},
+  j=>{j.releaseAuthorized=true;},j=>{j.ownerReview={ownerApproved:true};}
+ ]){
+  const {db,dir,add}=setup(t);const {id}=add();
+  mutateFixture(dir,id,mutate);let calls=0;
+  const j=await db.work({source,id,connect:async()=>{calls++;throw Error('must not connect');}});
+  assert.equal(j.status,'BLOCKED');assert.equal(j.lastError,'TEAM_HANDOFF_MISMATCH');assert.equal(calls,0);
+  assert.equal(j.ownerApproved,false);assert.equal(j.implementationAuthorized,false);assert.equal(j.releaseAuthorized,false);assert.equal(j.ownerReview,null);
+ }
+});
