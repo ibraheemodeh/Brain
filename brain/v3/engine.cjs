@@ -7,6 +7,7 @@ const duties=Object.fromEntries(manifest.roles.map(r=>[r.id,r.responsibility]));
 const stages=manifest.stages;
 const {FIELDS,normalizeTree,candidatePacket,reviewPacket}=require('../team/program-tree.cjs');
 const home=path.join(os.homedir(),'.brian-v3');
+const {denyLegacy,isHistoricalFixtureHarness}=require('../core/standalone-safety.cjs');
 const file=dir=>path.join(dir,'work.sqlite');
 function validOutput(value,requiresTree,reviewVersion){
  if(!value||Object.keys(value).sort().join(',')!==(reviewVersion?'decision,note,reviewVersion,summary':requiresTree?'decision,note,summary,tree':'decision,note,summary')||
@@ -29,7 +30,38 @@ function prompt(job,role,history){
  'Return exactly one JSON object with decision ("OK" or "BLOCK"), summary (specific findings or proposal, max 1800 characters), note (short private role note, max 300 characters). '+treeInstruction,
  JSON.stringify({task:job.task,source:job.source,priorReports:handoff,architectDraft:job.outputs.architect?.tree||null,ownPreviousNote:history||null,review:job.feedback||null})].join('\n');
 }
+// Normal callers may create only offline built-in fixtures inside the explicit
+// synthetic workspace registry already required by the read-only review route.
+function admittedFixtureDirectory(dir){
+ try{
+  if(typeof dir!=='string'||!path.isAbsolute(dir)||dir!==path.normalize(dir)||path.basename(dir)!=='jobs'||
+    fs.realpathSync(dir)!==dir||!fs.lstatSync(dir).isDirectory())denyLegacy();
+  const root=path.dirname(dir),marker=path.join(root,'.brain-offline-sandbox.json'),st=fs.lstatSync(marker);
+  if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||st.size>16384||fs.realpathSync(marker)!==marker)denyLegacy();
+  const fd=fs.openSync(marker,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  let registry;
+  try{registry=JSON.parse(fs.readFileSync(fd,'utf8'));}finally{fs.closeSync(fd);}
+  if(!Array.isArray(registry.projects)||!registry.projects.length||registry.projects.length>16)denyLegacy();
+  const {workspaceReview}=require('../core/offline-workspace.cjs');
+  const prefixes=registry.projects.map(p=>{
+   const res=workspaceReview(root,'scope',{identity:{...registry.identity,targetProjectId:p.id}});
+   if(!res.ok)denyLegacy();
+   return res.taskPrefix;
+  });
+  for(const basename of ['work.sqlite','worker.sqlite']){
+   const f=path.join(dir,basename);
+   for(const suffix of ['', '-wal','-shm','-journal']){
+    try{
+     const st=fs.lstatSync(f+suffix);
+     if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||fs.realpathSync(f+suffix)!==f+suffix)denyLegacy();
+    }catch(e){if(e.code!=='ENOENT')throw e;}
+   }
+  }
+  return {prefixes,source:registry.identity.activeImport};
+ }catch{denyLegacy();}
+}
 function open(dir=home){
+ const fixture=isHistoricalFixtureHarness()?null:admittedFixtureDirectory(dir);
  fs.mkdirSync(dir,{recursive:true,mode:0o700});
  const db=new DatabaseSync(file(dir));
  db.exec('PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,p INTEGER,body TEXT);');
@@ -43,6 +75,12 @@ function open(dir=home){
   return JSON.parse(row.body);
  }
  function enqueue({task,source,model,mode='team',priority=2,scope='default'}){
+  if(fixture){
+   const current=admittedFixtureDirectory(dir);
+   if(model!=='fixture'||scope!=='brain'||source!==fixture.source||current.source!==source||
+     JSON.stringify(current.prefixes)!==JSON.stringify(fixture.prefixes)||typeof task!=='string'||
+     !current.prefixes.some(p=>task.startsWith(p)&&task.slice(p.length).trim().length>=8))denyLegacy();
+  }
   if(typeof task!=='string'||!task.trim()||Buffer.byteLength(task)>4500||
     !/^[a-f0-9]{40}$/.test(source)||/^0{40}$/.test(source)||!['team','solo'].includes(mode)||
     !Number.isInteger(priority)||priority<0||priority>3||typeof scope!=='string'||!/^[a-zA-Z0-9_-]{1,48}$/.test(scope)||
@@ -54,6 +92,14 @@ function open(dir=home){
  const all=()=>db.prepare('SELECT body FROM jobs ORDER BY p,json_extract(body,\'$.created\'),rowid').all().map(x=>JSON.parse(x.body));
  async function work({id,source,connect}){
   if(!/^[a-f0-9]{40}$/.test(source||'')||/^0{40}$/.test(source)||typeof connect!=='function')throw Error('Invalid source or provider');
+  if(fixture){
+   if(connect!==require('./provider.cjs').connect)denyLegacy();
+   const current=admittedFixtureDirectory(dir);
+   if(current.source!==source||JSON.stringify(current.prefixes)!==JSON.stringify(fixture.prefixes))denyLegacy();
+   const jobs=id?[get(id)]:all().filter(x=>['RUNNING','QUEUED','PAUSED'].includes(x.status));
+   if(jobs.some(j=>j.model!=='fixture'||j.scope!=='brain'||j.source!==source||typeof j.task!=='string'||
+    !current.prefixes.some(p=>j.task.startsWith(p)&&j.task.slice(p.length).trim().length>=8)))denyLegacy();
+  }
   const lock=new DatabaseSync(path.join(dir,'worker.sqlite'));
   try{
    lock.exec('BEGIN IMMEDIATE');

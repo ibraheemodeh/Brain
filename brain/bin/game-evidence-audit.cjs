@@ -15,6 +15,7 @@ function urls(pin){
   API+'/actions/runs?head_sha='+c.sourceSha+'&per_page=100'];
 }
 async function run({fetchImpl=globalThis.fetch,token=process.env.GITHUB_TOKEN||''}={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(typeof fetchImpl!=='function'||typeof token!=='string')throw Error('Invalid GitHub read credentials');
  const pin=loadPin(),targets=urls(pin);
  const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',

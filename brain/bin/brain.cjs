@@ -13,7 +13,7 @@ function main(args=process.argv.slice(2)){
  if(pinErrors.length)throw Error('BRAIN OWNER PIN FAILED: '+pinErrors.join('; '));
  const incidentGate=validateIncidents(loadIncidents(),m.lessons);
  if(!incidentGate.ok)throw Error('BRAIN INCIDENTS FAILED: '+incidentGate.errors.join('; '));
- if(cmd==='check'){console.log('PASS: '+gate.metrics.lessons+' recorded lessons (CI metadata not checked); owner pin next Game'+String(ownerPin.expected.nextUnapprovedGame).padStart(2,'0')+' (live source not checked). Run owner-reference-audit.cjs to verify GitHub.');return;}
+ if(cmd==='check'){console.log('PASS: '+gate.metrics.lessons+' recorded lessons (CI metadata not checked); owner pin next Game'+String(ownerPin.expected.nextUnapprovedGame).padStart(2,'0')+' (live source not checked). Live legacy GitHub routes are disabled in this standalone candidate.');return;}
  if(cmd==='status'){
   console.log(JSON.stringify({version:m.state.brainVersion,branch:m.state.brainBranch,ownerApprovedOfflineGames:ownerPin.expected.approvedOfflineGames,nextGame:ownerPin.expected.nextUnapprovedGame,game07Status:'PENDING_OWNER_APPROVAL',ownerReferenceBlobSha:ownerPin.sourceBlobSha,ownerReferenceVerifiedLive:false,legacySnapshot:{lastClosedGame:m.state.lastOfflineClosedGame,nextGame:m.state.nextOfflineGame},recordedLessons:gate.metrics.lessons,lessonEvidenceVerifiedLive:false,openIncidents:incidentGate.openCount,aiWorker:m.state.runtime.llmWorkerInstalled,githubWriter:m.state.runtime.githubWriteExecutorInstalled,alwaysOn:m.state.runtime.alwaysOnServerInstalled},null,2));return;
  }

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "brain-offline-scope-review-v1",
+  "operationalBaseline": {
+    "projectId": "brain",
+    "repository": "ibraheemodeh/Brain",
+    "branch": "main",
+    "observedImportHead": "dc6b1df9b561ce6ef808ab02834c0ddac0926ddc"
+  },
+  "historicalEvidence": {
+    "projectId": "fattet-l3bet",
+    "repository": "ibraheemodeh/fattet-l3bet",
+    "branch": "brain/independent-lab",
+    "sourceCommit": "d870aa2aba713651fd867a33c1e11db6e3816472",
+    "purpose": "immutable-import-provenance"
+  },
+  "futureProjectRegistration": "explicit-owner-reviewed-change-required",
+  "permittedIntent": "offline-review",
+  "operationalExecutionEnabled": false,
+  "liveNetworkEnabled": false,
+  "paidApisEnabled": false,
+  "scheduleEnabled": false,
+  "remoteWritesEnabled": false,
+  "ownerApprovalGranted": false
+}

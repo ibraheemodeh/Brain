@@ -4,6 +4,7 @@
 const {runFixture}=require('../core/repair-pipeline.cjs');
 const {selfTestCandidate}=require('../core/sandbox-evaluate.cjs');
 async function main(args=process.argv.slice(2)){
+ require('../core/standalone-safety.cjs').denyLegacy();
  if(args.length!==3||args[0]!=='--source-sha'||args[2]!=='--fixture')
   throw Error('Usage: node brain/bin/repair-lab.cjs --source-sha FULL_SHA --fixture');
  const sourceSha=args[1];

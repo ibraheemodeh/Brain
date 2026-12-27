@@ -10,6 +10,7 @@ function loadPolicy(){
 }
 async function main(args=process.argv.slice(2),options={}){
  if(args.length)throw Error('Usage: node brain/bin/proposals.cjs');
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(typeof options.auditGithub==='function'&&options.auditGithub!==auditGithub);
  const audit=await (options.auditGithub||auditGithub)({token:options.token===undefined?(process.env.GITHUB_TOKEN||''):options.token});
  const plan=planFromAudit(audit,options.policy||loadPolicy());
  process.stdout.write(JSON.stringify(plan,null,2)+'\n');

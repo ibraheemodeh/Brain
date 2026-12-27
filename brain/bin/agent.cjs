@@ -40,6 +40,7 @@ function git(root,...args){
   maxBuffer:128000,stdio:['ignore','pipe','pipe']});
 }
 function checkoutSnapshot(root){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly();
  const resolved=fs.realpathSync(root);
  if(fs.realpathSync(path.resolve(git(resolved,'rev-parse','--show-toplevel').trim()))!==resolved)
   throw Error('Agent must run from the intended checkout');
@@ -65,6 +66,7 @@ async function runIteration(options,{
  memory=localMemory,historyLoader=readHistory,saver=saveOutcome,
  runner=runAgentOnce,localProbe=inspect,localProvider=createLocalModel
 }={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly();
  const source=snapshot();
  const root=ensureDir(options.data,source.root);
  const release=acquireDataLock(root,'worker');
@@ -89,6 +91,7 @@ async function runIteration(options,{
 }
 function main(args=process.argv.slice(2),dependencies={}){
  const options=parseArgs(args);
+ require('../core/standalone-safety.cjs').denyLegacy();
  let active=false;
  const execute=async()=>{
   if(active)return;

@@ -7,6 +7,7 @@ const REF='?ref=owner%2Fapproved-game-reference-20261208';
 const historic=loadPin().expected.historicalRevision3;
 const URLS=[ROOT.replace('contents/','git/blobs/')+historic.sourceBlobSha,ROOT+'docs/approval-locks/0003.json'+REF];
 async function run({fetchImpl=globalThis.fetch,token=process.env.GITHUB_TOKEN||''}={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(validatePin(loadPin()).length)throw Error('Invalid historical reference pin');
  if(typeof fetchImpl!=='function'||typeof token!=='string')throw Error('Invalid source reader');
  const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',

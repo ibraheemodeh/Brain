@@ -12,6 +12,7 @@ function verifyContainer({cwd=process.cwd(),uid=process.getuid?.(),mountinfo=nul
  return marker===true&&cwd==='/workspace'&&uid===65534&&readonly('/')&&readonly('/workspace')&&readonly('/candidate.json')&&loopback;
 }
 function main(argv=process.argv.slice(2),env=process.env){
+ require('../core/standalone-safety.cjs').denyLegacy();
  const shaArg=argv.indexOf('--source-sha');
  if(shaArg<0||!argv[shaArg+1])throw Error('Usage: sandbox-evaluate.cjs --source-sha SHA [--self-test | --candidate PATH]');
  const sha=argv[shaArg+1];

@@ -95,13 +95,7 @@ test('local adapter checks digest, endpoint, counters and remote tags',async()=>
 });
 test('process exit during handoff releases lock and next worker resumes',async t=>{
  const {add,db,dir}=setup(t);const {id}=add();
- const script=`
- const db=require('./brain/v3/engine.cjs').open(process.argv[1]);
- db.work({source:'1'.repeat(40),connect:async()=>({identity:'fixture',generate:async(p,r)=>{
- if(r==='developer')process.exit(17);
- return {text:JSON.stringify({decision:'OK',summary:r,note:'',...(r==='architect'?{tree:Object.fromEntries(require('./brain/team/program-tree.cjs').FIELDS.map(k=>[k,'sample '+k]))}:{})})};
- }})});`;
- const child=require('node:child_process').spawnSync(process.execPath,['-e',script,dir],{cwd:path.join(__dirname,'../..'),timeout:8000});
+ const child=require('node:child_process').spawnSync(process.execPath,[path.join(__dirname,'fixtures/v3-crash.cjs'),dir],{cwd:path.join(__dirname,'../..'),timeout:8000});
  assert.equal(child.status,17);assert.equal(db.get(id).status,'RUNNING');
  const j=await db.work({source,connect});
  assert.equal(j.status,'PROPOSAL');assert.equal(j.attempts['0-architect'],1);

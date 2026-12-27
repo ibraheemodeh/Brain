@@ -74,6 +74,7 @@ function acquireDataLock(root,purpose){
  return ()=>db.close();
 }
 function saveOutcome({dataDir,repoRoot,outcome,now=()=>new Date().toISOString(),newId=()=>crypto.randomUUID()}){
+ require('./standalone-safety.cjs').historicalFixtureOnly();
  const root=ensureDir(dataDir,repoRoot);
  const file=path.join(root,'agent-history.json');
  const release=acquireDataLock(root,'history');

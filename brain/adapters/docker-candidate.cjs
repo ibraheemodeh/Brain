@@ -5,6 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync,execFileSync}=require('node:child_process');
 const {validateCandidate}=require('../core/experiment-gate.cjs');
 function snapshotBrain(root,sourceSha,temp,env){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly();
  // Mount only tracked Brain files from the exact Git SHA, never the whole live working
  // tree (which may contain credentials, dirty source, or unrelated personal files).
  const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{
@@ -24,6 +25,7 @@ function snapshotBrain(root,sourceSha,temp,env){
 function evaluateInDocker({repoRoot,sourceSha,candidate,run=spawnSync,snapshot=snapshotBrain}={}){
  const gate=validateCandidate(candidate,sourceSha);
  if(!gate.ok)throw Error('Rejected candidate before Docker: '+gate.errors.join('; '));
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(run!==spawnSync&&snapshot!==snapshotBrain);
  if(typeof repoRoot!=='string'||!fs.statSync(repoRoot).isDirectory())
   throw Error('Missing repository checkout');
  const root=fs.realpathSync(repoRoot);

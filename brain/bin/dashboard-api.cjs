@@ -45,14 +45,14 @@ async function apiResponse(request,response,{
  }
  try{
   if(pathname==='/api/worker'){
-   let head=null;try{head=require('./team.cjs').source();}catch{}
-   json(response,200,{latest:require('../v3/engine.cjs').latest(undefined,head),readOnly:true});
+   json(response,200,{latest:null,readOnly:true,status:'STANDALONE_LEGACY_EXECUTION_DISABLED'});
   }else if(pathname==='/api/team'){
    json(response,200,{pilot:summary('pilot'),assessment:summary('assessment')});
   }else if(pathname==='/api/overview'){
    const report=buildOverview(memory());
    json(response,200,report);
   }else if(pathname==='/api/model'){
+   require('../core/standalone-safety.cjs').historicalFixtureOnly(probe!==inspect);
    const status=await probe();
    // No remote target is configurable through this endpoint.
    if(!status||typeof status.modelConnected!=='boolean'||status.paidApiCalls!==0||
@@ -62,9 +62,11 @@ async function apiResponse(request,response,{
     throw Error('Invalid local model probe');
    json(response,200,{status:status.status,modelConnected:status.modelConnected,paidApiCalls:0,models:Array.isArray(status.models)?status.models.filter(n=>require('../adapters/local-registry.cjs').localName(n)):[]});
   }else if(pathname==='/api/github'){
+   require('../core/standalone-safety.cjs').historicalFixtureOnly(audit!==auditGithub);
    const report=await audit({token});
    json(response,200,safeGithub(report));
   }else{
+   require('../core/standalone-safety.cjs').historicalFixtureOnly(ownerGate!==verifyOwnerRevision&&gameGate!==verifyGameEvidence);
    const [owner,game]=await Promise.all([ownerGate({token}),gameGate({token})]);
    if(owner?.readOnly!==true||game?.readOnly!==true||typeof owner.ok!=='boolean'||
     typeof game.ok!=='boolean'||typeof game.sourceSha!=='string'||
@@ -91,9 +93,9 @@ async function apiResponse(request,response,{
     notice:'On-demand source-pinned evidence check only; no scheduled activity, game modification or owner approval.'
    });
   }
- }catch{
+ }catch(e){
   // Never echo exception messages: network errors could contain local data.
-  json(response,503,{status:'UNAVAILABLE',verified:false,
+  json(response,503,{status:e?.code==='STANDALONE_LEGACY_EXECUTION_DISABLED'?e.code:'UNAVAILABLE',verified:false,
    message:'Read-only status could not be verified.'});
  }
  return true;

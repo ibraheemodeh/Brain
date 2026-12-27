@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "brain-creative-offline-review-v1",
+  "roleIds": [
+    "researcher", "architect", "developer", "designer",
+    "qa", "auditor", "documentation", "brian"
+  ],
+  "minimumDesignerAlternatives": 2,
+  "minimumCompetitorComparisons": 2,
+  "claimVerification": "provided-references-not-independently-verified",
+  "requireRoleSpecificProposal": true,
+  "requireAccessibilityAndUsabilityCriteria": true,
+  "allowCopiedAssets": false,
+  "allowImplementation": false,
+  "allowOwnerApproval": false
+}

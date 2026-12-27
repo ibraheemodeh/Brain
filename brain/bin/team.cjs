@@ -3,12 +3,14 @@ const {open,stats}=require('../v3/engine.cjs');
 const {connect}=require('../v3/provider.cjs');
 const {execFileSync}=require('node:child_process');
 function source(){
+ require('../core/standalone-safety.cjs').denyLegacy();
  const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:require('node:path').join(__dirname,'../..'),encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
  if(git('branch','--show-current')!=='brain/independent-lab'||git('status','--porcelain','--untracked-files=normal'))
   throw Error('Use a clean Brian lab checkout');
  return git('rev-parse','HEAD');
 }
 async function main([cmd,arg,task,mode='team',priority='2',scope='default']){
+ require('../core/standalone-safety.cjs').denyLegacy();
  const db=open();
  try{
   if(cmd==='list'){let head=null;try{head=source();}catch{}return db.all().map(j=>stats(j,head));}

@@ -9,6 +9,7 @@ async function runFixture({root,sourceSha,provider,evaluator=evaluate}={}){
  if(!provider||provider.kind!=='fixture'||typeof provider.generate!=='function')
   throw Error('Offline fixture provider only; external LLM services are disabled');
  if(typeof root!=='string'||root.length<1)throw Error('A disposable workspace root is required');
+ require('./standalone-safety.cjs').historicalFixtureOnly(evaluator!==evaluate);
  const prompt=Object.freeze({
   modelInputKind:'test-fixture',repository:'ibraheemodeh/fattet-l3bet',
   branch:'brain/independent-lab',baseSha:sourceSha,

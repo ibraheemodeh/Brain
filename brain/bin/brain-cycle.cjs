@@ -40,6 +40,7 @@ function git(root,...args){
 }
 async function main(args=process.argv.slice(2)){
  const options=parseArgs(args);
+ require('../core/standalone-safety.cjs').denyLegacy();
  const root=fs.realpathSync(path.resolve(__dirname,'../..'));
  if(path.resolve(git(root,'rev-parse','--show-toplevel').trim())!==root)
   throw Error('Brain checkout root is not the expected repository root');

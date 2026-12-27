@@ -4,6 +4,7 @@ const {gitBlobSha}=require('../core/owner-reference-audit.cjs');
 const API='https://api.github.com/repos/ibraheemodeh/fattet-l3bet';
 const SHA=/^[a-f0-9]{40}$/;
 function reader(fetchImpl,token,userAgent){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(typeof fetchImpl!=='function'||typeof token!=='string')throw Error('Invalid read-only fetch configuration');
  const headers={Accept:'application/vnd.github.object+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':userAgent};
  if(token)headers.Authorization='Bearer '+token;

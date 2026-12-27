@@ -30,6 +30,7 @@ function gitValue(root,...args){
 }
 async function main(args=process.argv.slice(2)){
  const {model,issue,target,output}=parseArgs(args);
+ require('../core/standalone-safety.cjs').denyLegacy();
  const root=path.resolve(__dirname,'../..'),realRoot=fs.realpathSync(root);
  if(gitValue(root,'branch','--show-current')!=='brain/independent-lab')
   throw Error('Checkout must be on brain/independent-lab, never main or the games branch');

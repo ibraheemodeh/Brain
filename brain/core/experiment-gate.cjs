@@ -36,6 +36,7 @@ function validateCandidate(candidate,sourceSha){
  return {ok:errors.length===0,errors};
 }
 function applyCandidate(candidate,root,sourceSha){
+ require('./standalone-safety.cjs').historicalFixtureOnly();
  const gate=validateCandidate(candidate,sourceSha);
  if(!gate.ok)throw Error('Candidate rejected: '+gate.errors.join('; '));
  const realRoot=fs.realpathSync(root);

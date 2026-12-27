@@ -5,6 +5,7 @@ async function connect(model,fetchImpl=globalThis.fetch){
  if(model==='fixture')return {identity:'fixture',generate:async(prompt,role)=>({
   text:JSON.stringify({decision:'OK',summary:'Simulated handoff for '+role,note:'Simulation only',...(prompt.includes('Include "tree"')?{tree:Object.fromEntries(FIELDS.map(k=>[k,'Fixture only: '+k]))}:{}),...(role.startsWith('review:')?{reviewVersion:JSON.parse(prompt.split('\n').at(-1)).reviewVersion}:{})})})};
  const {localName,registry}=require('../adapters/local-registry.cjs');
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(!localName(model))throw Error('Local model required');
  const digest=(await registry(fetchImpl)).get(model);
  if(!digest)throw Error('Choose an installed local model with exact tag');

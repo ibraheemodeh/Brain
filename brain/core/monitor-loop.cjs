@@ -8,6 +8,7 @@ function createMonitor({audit=auditGithub,intervalMs=3600000,token='',onUpdate=(
   throw Error('Read-only polling interval must be 15 minutes to 24 hours');
  if(typeof audit!=='function'||typeof onUpdate!=='function'||typeof token!=='string')
   throw Error('Invalid read-only monitor setup');
+ require('./standalone-safety.cjs').historicalFixtureOnly(audit!==auditGithub);
  let timer=null,busy=false,sequence=0,generation=0;
  function notify(snapshot,scheduledGeneration){
   if(scheduledGeneration!==null&&scheduledGeneration!==generation)return;
@@ -33,6 +34,7 @@ function createMonitor({audit=auditGithub,intervalMs=3600000,token='',onUpdate=(
   }finally{busy=false;}
  }
  function start(){
+ require('./standalone-safety.cjs').historicalFixtureOnly(timers.setInterval!==setInterval&&timers.clearInterval!==clearInterval);
   if(timer!==null)throw Error('Monitor already started');
   const current=++generation;
   timer=timers.setInterval(()=>{if(current===generation)void check(current);},intervalMs);

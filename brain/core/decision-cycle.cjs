@@ -7,6 +7,7 @@ async function runDecisionCycle({
  sourceSha,targetPath,sourceText,issue,provider,modelMode,repoRoot,
  evaluateInDocker=defaultDocker
 }={}){
+ require('./standalone-safety.cjs').historicalFixtureOnly(evaluateInDocker!==defaultDocker);
  if(modelMode!=='fixture'&&modelMode!=='local')
   throw Error('Invalid model mode: only fixture or local is supported');
  if(typeof repoRoot!=='string'||!repoRoot.trim())

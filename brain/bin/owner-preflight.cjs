@@ -8,6 +8,7 @@ function read(name){return JSON.parse(fs.readFileSync(path.join(DIR,name),'utf8'
 async function main(argv=process.argv.slice(2),{verify=verifyOwner}={}){
  if(argv.length!==2||argv[0]!=='--game'||!/^(?:[1-9]|[1-4]\d|50)$/.test(argv[1]))
   throw Error('Usage: node brain/bin/owner-preflight.cjs --game 1..50');
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(verify!==verifyOwner);
  const ownerAudit=await verify();
  const result=buildPreflight({
   gameNumber:Number(argv[1]),ownerAudit,

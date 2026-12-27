@@ -4,6 +4,7 @@
 const {loadPin,validatePin,auditOwnerReference}=require('../core/owner-reference-audit.cjs');
 const URL='https://api.github.com/repos/ibraheemodeh/fattet-l3bet/contents/docs/OWNER_APPROVAL_50_GAMES.json?ref=owner%2Fapproved-game-reference-20261208';
 async function run({fetchImpl=globalThis.fetch,token=process.env.GITHUB_TOKEN||''}={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  const pin=loadPin(),errors=validatePin(pin);
  if(errors.length)throw Error('Invalid pin: '+errors.join('; '));
  const {reader}=require('./owner-github-reader.cjs');
@@ -28,7 +29,7 @@ async function main(argv=process.argv.slice(2)){
   const pin=loadPin(),errors=validatePin(pin);
   const report={status:errors.length?'REVIEW_REQUIRED':'PIN_VALID_SOURCE_NOT_CHECKED',
    errors,sourceBlobSha:pin.sourceBlobSha,readOnly:true,
-   note:'Use without --pin-only to validate against live GitHub source.'};
+   note:'Historical pin only; live legacy GitHub route disabled.'};
   process.stdout.write(JSON.stringify(report,null,2)+'\n');
   if(errors.length)process.exitCode=1;
   return report;

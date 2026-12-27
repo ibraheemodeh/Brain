@@ -6,6 +6,7 @@ const ENDPOINT='http://127.0.0.1:11434/api/generate';
 function createLocalModel({model,fetchImpl=globalThis.fetch,timeoutMs=90000,expectedDigest=null,
  maxPromptBytes=24000,numPredict=2048}={}){
  if(!localName(model))throw Error('Invalid local Ollama model name');
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(typeof fetchImpl!=='function')throw Error('A fetch function is required');
  if(!Number.isInteger(timeoutMs)||timeoutMs<100||timeoutMs>120000)throw Error('Invalid Ollama timeout');
  if(expectedDigest!==null&&(!DIGEST.test(expectedDigest)||/^0{64}$/.test(expectedDigest)))throw Error('Invalid local model digest');

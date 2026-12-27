@@ -2,6 +2,7 @@
 'use strict';
 const {createMonitor}=require('../core/monitor-loop.cjs');
 function main(argv=process.argv.slice(2),env=process.env){
+ require('../core/standalone-safety.cjs').denyLegacy();
  if(argv.length>1||(argv.length===1&&!['--once','--hourly'].includes(argv[0])))
   throw Error('Usage: node brain/bin/watch.cjs [--once|--hourly]');
  const monitor=createMonitor({intervalMs:3600000,token:env.GITHUB_TOKEN||'',

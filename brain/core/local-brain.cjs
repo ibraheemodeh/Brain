@@ -6,6 +6,7 @@ const {validateCandidate}=require('./experiment-gate.cjs');
 const SHA=/^[0-9a-f]{40}$/;
 const DIRTY=/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
 async function generateLocalCandidate({sourceSha,targetPath,sourceText,issue,provider}={}){
+ require('./standalone-safety.cjs').historicalFixtureOnly();
  if(!SHA.test(sourceSha||''))throw Error('A valid full source SHA is required');
  if(typeof issue!=='string'||issue.trim().length<12||issue.length>2000||DIRTY.test(issue))
   throw Error('Invalid issue description');

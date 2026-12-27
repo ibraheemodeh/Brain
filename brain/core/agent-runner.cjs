@@ -8,6 +8,7 @@ const SHA=/^[0-9a-f]{40}$/;
 async function runAgentOnce({config,board,lessons,history,sourceSha,repoRoot,
  mode='local',model=null,task='auto',readSource,provider=null,probe=null,
  decision=runDecisionCycle}={}){
+ require('./standalone-safety.cjs').historicalFixtureOnly();
  if(!SHA.test(sourceSha||'')||typeof repoRoot!=='string'||!repoRoot.trim())
   throw Error('Agent requires a pinned source SHA and checkout');
  if(!['local','fixture'].includes(mode)||typeof readSource!=='function'||

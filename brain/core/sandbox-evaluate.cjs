@@ -12,6 +12,7 @@ function selfTestCandidate(sha){
    after:"'use strict';\n// Disposable Brian sandbox smoke test: never committed."}]};
 }
 function evaluate({root,candidate,sourceSha,execute=spawnSync}){
+ require('./standalone-safety.cjs').historicalFixtureOnly(execute!==spawnSync);
  const start=Date.now();
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'brian-experiment-'));
  try{

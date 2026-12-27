@@ -4,6 +4,7 @@
 // No paid API, secrets, model download, or remote URL can be specified.
 const {ENDPOINT,registry}=require('../adapters/local-registry.cjs');
 async function inspect({fetchImpl=globalThis.fetch,timeoutMs=3000}={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(typeof fetchImpl!=='function')throw Error('fetch implementation required');
  if(!Number.isInteger(timeoutMs)||timeoutMs<100||timeoutMs>10000)throw Error('Invalid timeout');
  let models;

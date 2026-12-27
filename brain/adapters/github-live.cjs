@@ -20,6 +20,7 @@ async function getJson(fetchImpl,url,token){
  return data;
 }
 async function auditGithub({fetchImpl=globalThis.fetch,token=''}={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  if(typeof fetchImpl!=='function')throw Error('A fetch implementation is required');
  if(typeof token!=='string')throw Error('Token must be a string');
  const branches=[];

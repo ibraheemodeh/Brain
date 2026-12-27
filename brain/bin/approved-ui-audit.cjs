@@ -4,6 +4,7 @@ const {loadPin}=require('../core/owner-reference-audit.cjs');
 const {inspectApprovedUi}=require('../core/approved-ui-audit.cjs');
 const URL='https://api.github.com/repos/ibraheemodeh/fattet-l3bet/contents/index.html?ref=gh-pages';
 async function run({fetchImpl=globalThis.fetch,token=process.env.GITHUB_TOKEN||''}={}){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  const {reader}=require('./owner-github-reader.cjs');
  const pin=loadPin();
  const read=reader(fetchImpl,token,'brian-ui-baseline-audit');

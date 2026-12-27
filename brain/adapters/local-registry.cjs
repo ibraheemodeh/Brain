@@ -19,6 +19,7 @@ function localModels(data){
  return found;
 }
 async function registry(fetchImpl=globalThis.fetch,timeoutMs=4000){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(fetchImpl!==globalThis.fetch);
  let response;
  try{response=await fetchImpl(ENDPOINT,{method:'GET',credentials:'omit',redirect:'error',
   signal:AbortSignal.timeout(timeoutMs),headers:{Accept:'application/json'}});}

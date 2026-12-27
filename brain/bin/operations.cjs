@@ -24,6 +24,7 @@ async function execute(args,opts={}){
   return adviceForTask(t,memory.lessons);
  }
  if(a.length===1&&a[0]==='monitor'){
+ require('../core/standalone-safety.cjs').historicalFixtureOnly(typeof opts.audit==='function'&&opts.audit!==auditGithub);
   const audit=opts.audit||auditGithub;
   const result=await audit({token:opts.token||''});
   if(result?.readOnly!==true||result?.repository!=='ibraheemodeh/fattet-l3bet')

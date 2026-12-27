@@ -1,14 +1,16 @@
 {
   "name": "brain-standalone",
-  "version": "0.0.0-transfer",
+  "version": "0.1.0-offline-review",
   "private": true,
-  "description": "Exact published Brain baseline; offline verification only",
+  "description": "Independent offline Brain review workspace; authorized execution not enabled",
   "author": "Ibraheem Odeh",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "node --test brain/test/*.test.cjs",
-    "check": "node brain/bin/brain.cjs check"
+    "check": "node brain/bin/brain.cjs check",
+    "workspace": "node brain/bin/workspace-review.cjs",
+    "snapshot": "node brain/bin/project-snapshot.cjs"
   }
 }
