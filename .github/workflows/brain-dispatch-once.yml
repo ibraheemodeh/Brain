@@ -1,0 +1,45 @@
+name: Brain dispatch and review scheduling
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/brain-dispatch-once.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: >-
+      github.repository == 'ibraheemodeh/Brain' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.event.before == '872c36cdd3f308c4f6e74ccc12b28e839da0f1ab' &&
+      github.event.head_commit.message == 'Brain: coalesce duplicate work, stop blocked stages and pool final reviews [dispatch-872c36c]' &&
+      github.run_attempt == '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify exact source and offline fixture suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 872c36cdd3f308c4f6e74ccc12b28e839da0f1ab"
+          test "$(git diff --name-status --no-renames '872c36cdd3f308c4f6e74ccc12b28e839da0f1ab' HEAD)" = "$(printf 'A\t.github/workflows/brain-dispatch-once.yml\nM\tbrain/test/team-engine.test.cjs\nM\tbrain/v3/engine.cjs')"
+          node --test --test-reporter=tap brain/test/*.test.cjs | tee "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# tests 386' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# pass 386' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/brain-team-reference.log"
+          grep -Fx '# cancelled 0' "$RUNNER_TEMP/brain-team-reference.log"
+          node brain/bin/brain.cjs check
+          node brain/bin/tasks.cjs check

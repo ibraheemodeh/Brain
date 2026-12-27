@@ -52,7 +52,10 @@ test('repeated failed provider stops after three attempts',async t=>{
 test('a dissenting auditor cannot be overridden by Brian',async t=>{
  const {db,add}=setup(t);add();
  const j=await db.work({source,connect:fake(async(p,r)=>reply(r,r==='auditor'?'BLOCK':'OK'))});
- assert.equal(j.status,'BLOCKED');assert.equal(j.round,2);assert.equal(j.events.length,24);
+ assert.equal(j.status,'BLOCKED');assert.equal(j.round,2);assert.equal(j.events.length,18);
+ assert.ok(j.events.every(e=>!['documentation','brian'].includes(e.role)));
+ assert.equal(j.events.filter(e=>e.role==='auditor').length,3);
+ assert.equal(j.ownerReview,null);assert.equal(j.implementationAuthorized,false);
 });
 test('correction round conveys conflict and preserves history',async t=>{
  const {db,add}=setup(t);add();let once=true;
@@ -398,4 +401,204 @@ test('usage summary omits prompts and does not turn an empty run into measured t
  const j={mode:'team',round:0,workflowVersion:'program-tree-v3',outputs:{},reviews:{},events:[],task:'do-not-display'};
  const v=stats(j);assert.equal(v.tokens,null);assert.equal(v.timing.finished,0);
  assert.equal(v.timing.peakConcurrent,0);assert.equal(JSON.stringify(v).includes(j.task),false);
+});
+
+test('active duplicates share one job across connections and queued urgency can only improve',async t=>{
+ const {db,dir,add}=setup(t);
+ const other=open(dir);t.after(()=>other.close());
+ const a=add({priority:3});
+ add({task:'another task',priority:1});
+ const again=other.enqueue({model:'fixture',task:'private task',priority:0,source});
+ assert.equal(again.id,a.id);
+ assert.equal(add({priority:2}).priority,0);
+ assert.equal(db.all().length,2);
+ let n=0;
+ const j=await db.work({source,connect:fake(async(p,r)=>{
+  if(!n++)assert.equal(add().id,a.id);
+  return reply(r);
+ })});
+ assert.equal(j.id,a.id);assert.equal(j.status,'PROPOSAL');assert.equal(n,15);
+ assert.notEqual(add().id,a.id);
+});
+test('different requests and deliberate reruns remain independent',t=>{
+ const {db,add}=setup(t);
+ const ids=[{}, {scope:'other'}, {task:'private task '}, {model:'another'}, {source:'2'.repeat(40)},
+   {mode:'solo'}, {independent:true}, {independent:true}].map(opts=>add(opts).id);
+ assert.equal(new Set(ids).size,8);assert.equal(db.all().length,8);
+ assert.throws(()=>add({independent:'yes'}));
+});
+test('paused duplicate preserves successful peers and retry counters, then resumes exactly once',async t=>{
+ const {db,add}=setup(t);const {id}=add();
+ const paused=await db.work({id,source,connect:fake(async(p,r)=>r==='designer'?{text:'invalid'}:reply(r))});
+ assert.equal(paused.status,'PAUSED');
+ const same=add();assert.equal(same.id,id);assert.equal(same.status,'PAUSED');
+ assert.equal(same.attempts['0-designer'],1);
+ assert.equal(await db.work({source,connect}),null);
+ const resumed=await db.work({id,source,connect:fake(async(p,r)=>reply(r))});
+ assert.equal(resumed.status,'PROPOSAL');assert.equal(resumed.events.length,16);
+ assert.equal(resumed.attempts['0-developer'],1);assert.equal(resumed.attempts['0-designer'],2);
+});
+test('the first veto closes only after all peers finish, then a corrected proposal gets seven fresh reviews',async t=>{
+ for(const [role,count] of [['researcher',1],['architect',2],['developer',4],['designer',4],['qa',6],['auditor',6],['documentation',7],['brian',8]]){
+  const {db,dir,add}=setup(t);add();let once=true;
+  const j=await db.work({source,connect:fake(async(p,r)=>{
+   if(r===role&&once){once=false;return reply('correct this','BLOCK');}
+   return reply(r);
+  })});
+  assert.equal(j.status,'PROPOSAL');assert.equal(j.round,1);
+  assert.equal(j.events.filter(e=>e.round===0).length,count,role);
+  assert.equal(j.events.length,count+15);
+  assert.equal(Object.keys(j.history[0]).length,count);
+  assert.equal(j.history[0][role].decision,'BLOCK');
+  assert.deepEqual(j.feedback,[[role,'correct this']]);
+  assert.equal(Object.keys(j.ownerReview.reviews).length,7);
+  assert.equal(latest(dir).reviewStatus,'FIXTURE_ONLY');
+ }
+});
+test('persistent research objection cannot trigger downstream work, approval or further retries',async t=>{
+ const {db,add}=setup(t);add();
+ const j=await db.work({source,connect:fake(async(p,r)=>reply(r,r==='researcher'?'BLOCK':'OK'))});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.round,2);assert.equal(j.events.length,3);
+ assert.ok(j.events.every(e=>e.role==='researcher'));assert.equal(j.ownerReview,null);
+ assert.equal(j.implementationAuthorized,false);assert.equal(j.releaseAuthorized,false);
+});
+test('a partial correction archive must include the whole blocking stage',async t=>{
+ for(const damage of [j=>{delete j.history[0].designer;},j=>{delete j.history[0].researcher;},
+  j=>{j.history[0].qa={decision:'OK',summary:'invalid',note:''};},
+  j=>{j.attempts['0-qa']=1;},j=>{j.history[0].developer.decision='OK';}]){
+  const {db,dir,add}=setup(t);const {id}=add();let veto=false;
+  const paused=await db.work({id,source,connect:fake(async(p,r)=>{
+   if(r==='developer'){veto=true;return reply('fix this','BLOCK');}
+   if(veto&&r==='researcher')return {text:'offline'};
+   return reply(r);
+  })});
+  assert.equal(paused.status,'PAUSED');assert.equal(Object.keys(paused.history[0]).length,4);
+  mutateFixture(dir,id,damage);let calls=0;
+  const bad=await db.work({id,source,connect:async()=>{calls++;throw Error('unexpected');}});
+  assert.equal(calls,0);assert.equal(bad.status,'BLOCKED');assert.equal(bad.ownerReview,null);
+ }
+});
+test('a free review slot starts the next reviewer while a slower peer is still running',async t=>{
+ const {db,add}=setup(t);add();
+ let release;const hold=new Promise(resolve=>{release=resolve;});
+ const started=[];let active=0,peak=0;
+ const work=db.work({source,connect:fake(async(p,r)=>{
+  if(!r.startsWith('review:'))return reply(r);
+  started.push(r);active++;peak=Math.max(active,peak);
+  if(r==='review:researcher')await hold;
+  active--;return reply(r);
+ })});
+ await new Promise(resolve=>setImmediate(resolve));
+ const beforeRelease=started.length;release();
+ const j=await work;
+ assert.equal(beforeRelease,7);assert.equal(started.length,7);assert.equal(new Set(started).size,7);
+ assert.ok(peak<=3);assert.equal(j.status,'PROPOSAL');
+});
+test('review failure waits for in-flight peers and resumes only outstanding reviews',async t=>{
+ const {db,add}=setup(t);const {id}=add();let inFlight=0;
+ const first=await db.work({source,connect:fake(async(p,r)=>{
+  if(r==='review:researcher')return {text:'invalid'};
+  if(r.startsWith('review:')){inFlight++;await new Promise(resolve=>setImmediate(resolve));inFlight--;}
+  return reply(r);
+ })});
+ assert.equal(first.status,'PAUSED');assert.equal(inFlight,0);
+ assert.equal(Object.keys(first.reviews).length,2);
+ const j=await db.work({id,source,connect:fake(async(p,r)=>reply(r))});
+ assert.equal(j.status,'PROPOSAL');assert.equal(Object.keys(j.ownerReview.reviews).length,7);
+ assert.equal(j.events.length,16);assert.equal(j.attempts['0-review:researcher'],2);
+ assert.equal(j.attempts['0-review:architect'],1);
+});
+test('a stale later review stops the entire pool before pending work is dispatched',async t=>{
+ const {db,add,dir}=setup(t);const {id}=add();
+ await db.work({source,id,connect:fake(async(p,r)=>r==='review:documentation'?{text:'invalid'}:reply(r))});
+ mutateFixture(dir,id,x=>{
+  x.events=x.events.filter(e=>e.role!=='review:researcher');
+  delete x.attempts['0-review:researcher'];delete x.reviews.researcher;
+  x.events.find(e=>e.role==='review:documentation').handoffVersion='wrong';
+ });
+ let calls=0;
+ const j=await db.work({source,id,connect:fake(async(p,r)=>{calls++;return reply(r);})});
+ assert.equal(j.status,'BLOCKED');assert.equal(calls,0);
+});
+test('legacy full-round objections remain resumable as originally recorded',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();
+ mutateFixture(dir,id,j=>{
+  delete j.dispatchPolicy;delete j.independent;
+  const legacy={schema:'brain-team-task-contract-v1',jobId:j.id,task:j.task,source:j.source,
+    scope:j.scope,workflowVersion:j.workflowVersion,mode:j.mode};
+  j.taskContractVersion='sha256:'+require('node:crypto').createHash('sha256').update(JSON.stringify(legacy)).digest('hex');
+ });
+ let veto=true;
+ const first=await db.work({id,source,connect:fake(async(p,r)=>{
+  if(r==='researcher'&&veto){veto=false;return reply('need clarification','BLOCK');}
+  if(r==='researcher')return {text:'offline'};
+  return reply(r);
+ })});
+ assert.equal(first.status,'PAUSED');assert.equal(Object.keys(first.history[0]).length,8);
+ const next=await db.work({id,source,connect:fake(async(p,r)=>reply(r))});
+ assert.equal(next.status,'PROPOSAL');assert.equal(latest(dir).reviewStatus,'FIXTURE_ONLY');
+});
+test('changed dispatch policy or model does not reuse a job with a different contract',async t=>{
+ for(const damage of [x=>{x.dispatchPolicy='unrecognized';},x=>{delete x.dispatchPolicy;},
+  x=>{x.model='changed';},x=>{x.independent=true;}]){
+  const {db,dir,add}=setup(t);const {id}=add();mutateFixture(dir,id,damage);let calls=0;
+  const j=await db.work({source,id,connect:async()=>{calls++;throw Error('unexpected');}});
+  assert.equal(j.status,'BLOCKED');assert.equal(calls,0);assert.equal(j.ownerReview,null);
+ }
+});
+test('duplicate admission rolls back on corrupt evidence and does not leave a write lock',t=>{
+ const {dir,add,db}=setup(t);const {id}=add();mutateFixture(dir,id,x=>{x.ownerApproved=true;});
+ assert.throws(()=>add(),/Invalid active job evidence/);
+ const other=add({task:'separate valid job'});assert.notEqual(other.id,id);
+ assert.equal(db.all().length,2);
+});
+test('final objections are independent even when one reviewer disagrees immediately',async t=>{
+ const {db,add}=setup(t);add();
+ const j=await db.work({source,connect:fake(async(p,r)=>reply(r,r==='review:researcher'?'BLOCK':'OK'))});
+ assert.equal(j.status,'BLOCKED');assert.equal(j.ownerReview,null);
+ for(let round=0;round<=2;round++){
+  const reviews=j.events.filter(e=>e.round===round&&e.role.startsWith('review:'));
+  assert.equal(reviews.length,7);assert.equal(new Set(reviews.map(e=>e.role)).size,7);
+  assert.equal(new Set(reviews.map(e=>e.handoffVersion)).size,1);
+ }
+});
+test('two blocked peers are both heard and corrections retain their original workflow order',async t=>{
+ const {db,add,dir}=setup(t);add();
+ const j=await db.work({source,connect:fake(async(p,r)=>{
+  if(!r.startsWith('review:')&&JSON.parse(p.split('\n').at(-1)).round===0){
+   if(r==='qa'){await new Promise(resolve=>setImmediate(resolve));return reply('qa issue','BLOCK');}
+   if(r==='auditor')return reply('audit issue','BLOCK');
+  }
+  return reply(r);
+ })});
+ assert.deepEqual(j.feedback,[['qa','qa issue'],['auditor','audit issue']]);
+ assert.equal(j.events.length,21);assert.equal(j.status,'PROPOSAL');
+ assert.equal(latest(dir).roleHistory.roles.find(r=>r.role==='brian').recorded.length,1);
+});
+test('measure real calls for six isolated workloads',async t=>{
+ for(let trial=0;trial<3;trial++){
+  const counts=[];
+  for(const [caseName,reject,repeat,times] of [
+   ['normal',null,0,1],['duplicate',null,0,2],['research-once','researcher',1,1],
+   ['design-once','designer',1,1],['audit-persistent','auditor',3,1],['final-once','review:qa',1,1]
+  ]){
+   const {db,add}=setup(t);
+   for(let i=0;i<times;i++)add();
+   let calls=0,vetoes=0,finals=0,completed=[];
+   const respond=fake(async(p,r)=>{
+    calls++;if(r.startsWith('review:'))finals++;
+    return reply(r,r===reject&&vetoes++<repeat?'BLOCK':'OK');
+   });
+   let j;while((j=await db.work({source,connect:respond}))){
+    completed.push(j.status);
+    if(j.status==='PROPOSAL')assert.equal(Object.keys(j.ownerReview.reviews).length,7);
+    else assert.equal(j.status,'BLOCKED');
+    assert.equal(j.implementationAuthorized,false);
+   }
+   assert.deepEqual(completed,[caseName==='audit-persistent'?'BLOCKED':'PROPOSAL']);
+   assert.equal(finals,caseName==='audit-persistent'?0:caseName==='final-once'?14:7);
+   counts.push(calls);
+  }
+  assert.deepEqual(counts,[15,15,16,19,18,30]);
+ }
 });
