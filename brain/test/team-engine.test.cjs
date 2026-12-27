@@ -299,3 +299,103 @@ test('unknown role keys, extra attempt roles or stale owner authority flags refu
   assert.equal(j.ownerApproved,false);assert.equal(j.implementationAuthorized,false);assert.equal(j.releaseAuthorized,false);assert.equal(j.ownerReview,null);
  }
 });
+
+test('final readiness requires the seven recorded reviews, even after completion',async t=>{
+ const {db,add}=setup(t);add();
+ const j=await db.work({source,connect:fake(async(p,r)=>reply(r))});
+ const {stats}=require('../v3/engine.cjs');
+ assert.equal(stats(j).reviewStatus,'FIXTURE_ONLY');
+ for(const change of [
+  x=>{x.events=x.events.filter(e=>e.role!=='review:qa');},
+  x=>{x.reviews.qa.summary='different';},
+  x=>{x.events.at(-1).handoffVersion='wrong';},
+  x=>{x.outputs.developer.note='different';},
+  x=>{x.ownerReview=null;},
+  x=>{x.ownerApproved=true;},
+  x=>{x.attempts['0-review:qa']=2;},
+  x=>{x.events.push({...x.events[0]});}
+ ]){
+  const copy=structuredClone(j);change(copy);
+  const view=stats(copy);
+  assert.equal(view.reviewStatus,'NOT_READY');assert.equal(view.reviewVersion,null);
+  assert.equal(view.blocker,'TEAM_HANDOFF_MISMATCH');
+ }
+});
+test('mismatched archived objection stops a resumed correction before reconnecting',async t=>{
+ for(const change of [
+  x=>{x.history[0].qa.summary='changed';},
+  x=>{x.history=[];},
+  x=>{x.feedback=[];},
+  x=>{x.events.find(e=>e.round===0&&e.role==='qa').outputVersion='wrong';},
+  x=>{x.attempts['0-qa']=2;}
+ ]){
+  const {db,dir,add}=setup(t);const {id}=add();let veto=true;
+  const paused=await db.work({source,id,connect:fake(async(p,r)=>{
+   if(r==='qa'&&veto){veto=false;return reply('needs evidence','BLOCK');}
+   if(!veto&&r==='researcher')return {text:'unavailable'};
+   return reply(r);
+  })});
+  assert.equal(paused.round,1);assert.equal(paused.status,'PAUSED');
+  mutateFixture(dir,id,change);let connections=0;
+  const result=await db.work({id,source,connect:async()=>{connections++;throw Error('do not connect');}});
+  assert.equal(connections,0);assert.equal(result.status,'BLOCKED');assert.equal(result.ownerReview,null);
+ }
+});
+test('intact archived review and proposal objections resume with seven fresh reviews',async t=>{
+ const {db,add}=setup(t);const {id}=add();let round=0;
+ const paused=await db.work({source,id,connect:fake(async(p,r)=>{
+  if(r==='researcher')round=JSON.parse(p.split('\n').at(-1)).round;
+  if(round===0&&r==='review:designer')return reply('review objection','BLOCK');
+  if(round===1&&r==='developer')return reply('proposal objection','BLOCK');
+  if(round===2&&r==='architect')return {text:'offline'};
+  return reply(r);
+ })});
+ assert.equal(paused.round,2);assert.equal(paused.status,'PAUSED');
+ const j=await db.work({source,id,connect:fake(async(p,r)=>reply(r))});
+ assert.equal(j.status,'PROPOSAL');assert.equal(Object.keys(j.ownerReview.reviews).length,7);
+ assert.equal(require('../v3/engine.cjs').stats(j).reviewStatus,'FIXTURE_ONLY');
+});
+test('overlapping attempts separate elapsed activity from aggregate time and idle gaps',()=>{
+ const {stats}=require('../v3/engine.cjs');
+ const events=[[10,20],[12,15],[14,22],[22,24],[30,36],[31,31]].map(([startMs,endMs],i)=>
+  ({role:'qa',round:0,startMs,endMs,state:i===2?'FAILED':'DONE',tokens:2}));
+ const base={mode:'team',round:0,workflowVersion:'program-tree-v3',events,outputs:{},reviews:{}};
+ const view=stats(base);
+ assert.equal(view.recordedMs,29);assert.equal(view.tokens,12);
+ assert.deepEqual(view.timing,{activeMs:20,overlapMs:9,peakConcurrent:3,finished:6,failed:1,interrupted:0,open:0});
+ events.push({role:'qa',round:0,state:'INTERRUPTED',startMs:50,tokens:null},
+  {role:'qa',round:0,state:'STARTED',startMs:60,tokens:null});
+ const next=stats(base);assert.equal(next.timing.activeMs,20);assert.equal(next.timing.open,1);
+ assert.equal(next.timing.interrupted,1);assert.equal(next.tokens,null);
+});
+test('missing or invalid usage cannot become a numeric total or string',()=>{
+ const {stats}=require('../v3/engine.cjs');
+ const base={mode:'team',round:0,workflowVersion:'program-tree-v3',outputs:{},reviews:{}};
+ const e={role:'qa',round:0,startMs:1,endMs:2,state:'DONE'};
+ for(const tokens of [undefined,'3',-1,0.5,NaN,Number.MAX_SAFE_INTEGER]){
+  assert.equal(stats({...base,events:[{...e,tokens},{...e,tokens:1}]}).tokens,null);
+ }
+ assert.equal(stats({...base,events:[{...e,tokens:0}]}).tokens,0);
+ for(const bad of [{...e,endMs:0},{...e,startMs:-1},{...e,endMs:'2'}]){
+  assert.equal(stats({...base,events:[bad]}).timing,null);
+ }
+});
+test('archived final reviewer disagreement cannot be changed or skipped on resume',async t=>{
+ const {db,dir,add}=setup(t);const {id}=add();let veto=true;
+ const paused=await db.work({source,id,connect:fake(async(p,r)=>{
+  if(veto&&r==='review:qa'){veto=false;return reply('missing case','BLOCK');}
+  if(!veto&&r==='researcher')return {text:'offline'};
+  return reply(r);
+ })});
+ assert.equal(paused.status,'PAUSED');assert.equal(paused.round,1);
+ mutateFixture(dir,id,x=>{delete x.reviewHistory[0].reviews.auditor;});
+ let connections=0;
+ const result=await db.work({source,id,connect:async()=>{connections++;throw Error('unexpected');}});
+ assert.equal(connections,0);assert.equal(result.lastError,'TEAM_HANDOFF_MISMATCH');
+});
+test('usage summary omits prompts and does not turn an empty run into measured tokens',()=>{
+ const {stats}=require('../v3/engine.cjs');
+ const j={mode:'team',round:0,workflowVersion:'program-tree-v3',outputs:{},reviews:{},events:[],task:'do-not-display'};
+ const v=stats(j);assert.equal(v.tokens,null);assert.equal(v.timing.finished,0);
+ assert.equal(v.timing.peakConcurrent,0);assert.equal(JSON.stringify(v).includes(j.task),false);
+});

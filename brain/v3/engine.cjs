@@ -62,6 +62,88 @@ function validActiveState(job){
  const validKeys=new Set(Array.from({length:job.round+1},(_,i)=>[...callRoles].map(r=>i+'-'+r)).flat());
  return Object.keys(job.attempts).every(k=>validKeys.has(k)&&Number.isSafeInteger(job.attempts[k])&&job.attempts[k]>=1&&job.attempts[k]<=3);
 }
+// Rebuild archived objections from the actual proposal and review attempts.
+// Only use this for completed rounds; the current partial round has its own
+// resume gate. No network, model or owner action is performed by this check.
+function consistentRounds(job,finished=false){
+ try{
+  if(!['solo','team'].includes(job.mode)||!Array.isArray(job.history)||job.history.length!==job.round||
+     !Array.isArray(job.reviewHistory??[])||(job.reviewHistory??[]).length!==job.round)return false;
+  const plan=job.mode==='solo'?[['brian']]:stages;
+  const roles=plan.flat(), reviewers=manifest.roles.map(r=>r.id);
+  const exact=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&
+    Object.keys(obj).length===keys.length&&keys.every(key=>Object.hasOwn(obj,key));
+  let feedback=[];
+  for(let round=0;round<job.round+(finished?1:0);round++){
+   const current=round===job.round;
+   if(current&&JSON.stringify(feedback)!==JSON.stringify(job.feedback??[]))return false;
+   const outputs=current?job.outputs:job.history[round];
+   const archive=current?{reviews:job.reviews,version:job.reviewCandidateVersion}:job.reviewHistory[round];
+   if(!exact(outputs,roles)||!archive)return false;
+   const snapshot={...job,round,feedback,outputs,reviews:archive.reviews};
+   const events=job.events.filter(e=>e.round===round);
+   const proposals=roles.filter(r=>outputs[r].decision==='BLOCK');
+   const candidate=job.mode==='team'&&!proposals.length?candidatePacket(snapshot):null;
+   if(archive.version!==(candidate?.version??null)||!exact(archive.reviews,candidate?reviewers:[]))return false;
+   const calls=candidate?[...roles,...reviewers.map(r=>'review:'+r)]:roles;
+   if(events.some(e=>!calls.includes(e.role))||Object.keys(job.attempts).some(k=>
+      k.startsWith(round+'-')&&!calls.includes(k.slice(String(round).length+1))))return false;
+   for(const name of calls){
+    const review=name.startsWith('review:');
+    const role=review?name.slice(7):name;
+    const result=review?archive.reviews[role]:outputs[role];
+    const pin=review?candidate.version:stagePacket(snapshot,role).version;
+    const records=events.filter(e=>e.role===name);
+    const last=records.at(-1);
+    if(!last||last.state!=='DONE'||last.outputVersion!==digest(result)||
+       records.length!==job.attempts[round+'-'+name]||records.some((e,i)=>
+        e.handoffVersion!==pin||e.taskContractVersion!==job.taskContractVersion||
+        !Number.isSafeInteger(e.startMs)||e.startMs<0||
+        !(e.tokens===null||(Number.isSafeInteger(e.tokens)&&e.tokens>=0))||
+        (e.state==='INTERRUPTED'?Object.hasOwn(e,'endMs'):
+          !Number.isSafeInteger(e.endMs)||e.endMs<e.startMs)||
+        (i<records.length-1&&(!['FAILED','INTERRUPTED'].includes(e.state)||Object.hasOwn(e,'outputVersion')))))return false;
+    validOutput({...result},!review&&job.mode==='team'&&['architect','brian'].includes(role),review?pin:null);
+   }
+   feedback=proposals.map(r=>[r,outputs[r].summary]);
+   if(candidate)feedback=reviewers.filter(r=>archive.reviews[r].decision==='BLOCK')
+       .map(r=>['review:'+r,archive.reviews[r].summary]);
+   if(current)return feedback.length===0;
+   if(!feedback.length)return false;
+  }
+  return JSON.stringify(feedback)===JSON.stringify(job.feedback??[]);
+ }catch{return false;}
+}
+
+// Integrate half-open recorded intervals. Equal timestamps end before the next
+// start. Exclude open attempts, interruptions and gaps from measured time.
+function recordedUsage(events){
+ let tokens=events.length?0:null, recordedMs=0, failed=0, finished=0, interrupted=0, open=0;
+ let valid=true;
+ const edges=[];
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ for(const e of events){
+  tokens=tokens!==null&&count(e?.tokens)&&count(tokens+e.tokens)?tokens+e.tokens:null;
+  if(!count(e?.startMs)){valid=false;continue;}
+  if(e.state==='INTERRUPTED'||e.state==='STARTED'){
+   if(Object.hasOwn(e,'endMs'))valid=false;
+   if(e.state==='STARTED')open++;else interrupted++;
+   continue;
+  }
+  if(!['DONE','FAILED'].includes(e.state)||!count(e.endMs)||e.endMs<e.startMs){valid=false;continue;}
+  finished++;if(e.state==='FAILED')failed++;
+  const span=e.endMs-e.startMs;
+  recordedMs+=span;
+  if(span)edges.push([e.startMs,1],[e.endMs,-1]);
+ }
+ if(!valid||!count(recordedMs))return {tokens,recordedMs:null,timing:null};
+ let activeMs=0,peakConcurrent=0,last=0,depth=0;
+ for(const [time,delta] of edges.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){
+  if(depth)activeMs+=time-last;
+  depth+=delta;last=time;peakConcurrent=Math.max(peakConcurrent,depth);
+ }
+ return {tokens,recordedMs,timing:{activeMs,overlapMs:recordedMs-activeMs,peakConcurrent,finished,failed,interrupted,open}};
+}
 function prompt(job,role,history,stage){
  const responsibility=duties[role]||(job.mode==='solo'?'Plan, solve, review and summarize. Solo is not the full team gate.':'Reconcile every specialist report and produce the final complete program tree for the owner, with exact decisions. If any blocker cannot be resolved, return BLOCK. Never mark approval.');
  const requiresTree=job.mode==='team'&&['architect','brian'].includes(role);
@@ -160,6 +242,9 @@ function open(dir=home){
    }
    if(j.taskContractVersion!==taskContract(j).version){
     j.status='BLOCKED';j.lastError='TASK_CONTRACT_MISMATCH';j.ownerReview=null;save(j);return j;
+   }
+   if(!consistentRounds(j)){
+    j.status='BLOCKED';j.lastError='TEAM_HANDOFF_MISMATCH';j.ownerReview=null;save(j);return j;
    }
    let provider;
    try{provider=await connect(j.model);}catch{
@@ -269,19 +354,25 @@ function open(dir=home){
  return {enqueue,get,all,work,close:()=>db.close()};
 }
 function stats(j,currentSource=j.source){
- const done=j.events.filter(e=>e.endMs!=null);
- let liveReview=null;
+ const usage=recordedUsage(j.events);
+ let liveReview=null, inconsistent=false;
  if(j.status==='PROPOSAL'&&j.mode==='team'&&j.workflowVersion===manifest.workflowVersion&&j.source===currentSource){
-  try{liveReview=reviewPacket(j);}catch{/* malformed job cannot appear ready */}
+  inconsistent=true;
+  try{
+   const packet=reviewPacket(j);
+   if(packet&&validActiveState({...j,ownerReview:null})&&j.taskContractVersion===taskContract(j).version&&
+      consistentRounds(j,true)&&JSON.stringify(j.ownerReview)===JSON.stringify(packet)){
+    liveReview=packet;inconsistent=false;
+   }
+  }catch{/* malformed job cannot appear ready */}
  }
  const reviewStatus=liveReview?.status||(j.status==='PROPOSAL'&&j.mode==='solo'&&j.source===currentSource&&j.workflowVersion===manifest.workflowVersion?'DRAFT_ONLY':'NOT_READY');
- return {id:j.id,mode:j.mode,priority:j.priority,status:j.status,blocker:j.source!==currentSource?'SOURCE_OR_WORKFLOW_CHANGED':j.lastError??null,round:j.round,fixture:j.model==='fixture',
+ return {id:j.id,mode:j.mode,priority:j.priority,status:j.status,blocker:inconsistent?'TEAM_HANDOFF_MISMATCH':j.source!==currentSource?'SOURCE_OR_WORKFLOW_CHANGED':j.lastError??null,round:j.round,fixture:j.model==='fixture',
   roles:Object.keys(j.outputs),attempts:j.events.length,
   plannedRoles:j.mode==='solo'?1:j.workflowVersion===manifest.workflowVersion?manifest.roles.length+1:7,finalReviews:Object.keys(j.reviews??{}).length,
   reviewStatus,reviewVersion:liveReview?.version??null,ownerApproved:false,implementationAuthorized:false,releaseAuthorized:false,
-  recordedMs:done.reduce((n,e)=>n+Math.max(0,e.endMs-e.startMs),0),
-  tokens:j.events.length&&j.events.every(e=>e.tokens!==null)?j.events.reduce((n,e)=>n+e.tokens,0):null,
-  roleHistory:require('./role-history.cjs').roleHistory(j,currentSource),updated:j.updated};
+  ...usage,
+  roleHistory:inconsistent?null:require('./role-history.cjs').roleHistory(j,currentSource),updated:j.updated};
 }
 function latest(dir=home,currentSource){
  if(!fs.existsSync(file(dir)))return null;
