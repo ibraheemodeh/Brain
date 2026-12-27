@@ -25,7 +25,9 @@ See brain/README.md for the original project documentation and archived source p
 
 ## Verification and release boundary
 
-The offline review paths, guard and local evidence checks passed 336 distinct test cases on Node.js 22.22.0 and Node.js 24.24.0, in separate offline runs. This is a review-only source version, not an autonomous AI runtime or a trained model. Private project registrations and actual pending review evidence are not included in this public source. The historical memory and archive remain intact.
+The offline review paths, guard and local evidence checks passed [371 distinct test cases](https://github.com/ibraheemodeh/Brain/actions/runs/52110340012) on Node.js 22 and Node.js 24, in separate offline runs. This is a review-only source version, not an autonomous AI runtime or a trained model. Private project registrations and actual pending review evidence are not included in this public source. The historical memory and archive remain intact.
+
+[تقييم الفريق وخطة التطوير بالعربية](brain/policy/TEAM-REVIEW-AR.md)
 
 ## Scope and safeguards
 
