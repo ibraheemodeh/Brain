@@ -25,7 +25,11 @@ See brain/README.md for the original project documentation and archived source p
 
 ## Verification and release boundary
 
-The offline review paths, guard and local evidence checks passed [386 distinct test cases](https://github.com/ibraheemodeh/Brain/actions/runs/52111672107) on Node.js 22 and Node.js 24, in separate offline runs. This is a review-only source version, not an autonomous AI runtime or a trained model. Private project registrations and actual pending review evidence are not included in this public source. The historical memory and archive remain intact.
+The offline review paths, guard and local evidence checks passed [402 distinct test cases](https://github.com/ibraheemodeh/Brain/actions/runs/52158419633) on Node.js 22 and Node.js 24, in separate offline runs. This is a review-only source version, not an autonomous AI runtime or a trained model. Private project registrations and actual pending review evidence are not included in this public source. The historical memory and archive remain intact.
+
+[توزيع المهام وفحوص الفريق والذاكرة مع نتائج 100 حالة](brain/policy/COORDINATION-AR.md)
+
+Run `node brain/bin/coordination-demo.cjs` to reproduce a missed regression and its correction in a temporary synthetic workspace. The fixture uses a bounded decision table and supplied expectations. It performs no model calls or project edits.
 
 [تقييم الفريق وخطة التطوير بالعربية](brain/policy/TEAM-REVIEW-AR.md)
 
