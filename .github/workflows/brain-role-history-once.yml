@@ -1,0 +1,36 @@
+name: Brain role history offline validation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/brain-role-history-once.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: >-
+      github.repository == 'ibraheemodeh/Brain' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.event.before == '85866ddd2e8c07b08e0283f92420420294c829aa' &&
+      github.event.head_commit.message == 'Brain: verify role history offline once [role-history-85866ddd]' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact source and offline fixture suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 85866ddd2e8c07b08e0283f92420420294c829aa"
+          test "$(git diff --name-status '85866ddd2e8c07b08e0283f92420420294c829aa' HEAD)" = "$(printf 'A\t.github/workflows/brain-role-history-once.yml')"
+          node --test brain/test/*.test.cjs
+          node brain/bin/brain.cjs check
+          node brain/bin/tasks.cjs check
