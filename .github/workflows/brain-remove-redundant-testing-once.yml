@@ -1,0 +1,66 @@
+name: One-time Brain redundant ref maintenance
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/brain-remove-redundant-testing-once.yml'
+permissions:
+  contents: read
+jobs:
+  remove-redundant-testing:
+    if: >-
+      github.repository == 'ibraheemodeh/Brain' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.event.before == 'e90a569c0f8a2b7cdae2328fb343d2de0d69900d' &&
+      github.event.head_commit.message == 'Brain: remove redundant testing ref [maintenance-20261227-single-ref-7f4d92a1]' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Verify redundant ref and remove only that ref
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          set +x
+          base='e90a569c0f8a2b7cdae2328fb343d2de0d69900d'
+          wf='.github/workflows/brain-remove-redundant-testing-once.yml'
+          test "$GITHUB_REPOSITORY" = 'ibraheemodeh/Brain'
+          test "$GITHUB_REF" = 'refs/heads/main'
+          test -n "$GITHUB_TOKEN"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          export LC_ALL=C GIT_TERMINAL_PROMPT=0
+          unset GIT_TRACE GIT_TRACE_PACKET GIT_TRACE_CURL GIT_CURL_VERBOSE || true
+          # Standard Git HTTPS authentication; no token bytes on disk or output.
+          cat > "$tmp/askpass" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' x-access-token ;;
+            *Password*) printf '%s\n' "$GITHUB_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$tmp/askpass"
+          export GIT_ASKPASS="$tmp/askpass"
+          git init -q "$tmp/repo"
+          cd "$tmp/repo"
+          git config credential.helper ''
+          git remote add origin https://github.com/ibraheemodeh/Brain.git
+          git fetch -q --no-tags --depth=2 origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/testing:refs/remotes/origin/testing
+          test "$(git rev-parse refs/remotes/origin/main)" = "$GITHUB_SHA"
+          test "$(git rev-parse refs/remotes/origin/testing)" = "$base"
+          test "$(git rev-list --parents -n 1 "$GITHUB_SHA")" = "$GITHUB_SHA $base"
+          test "$(git diff --name-status "$base" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$wf")"
+          git merge-base --is-ancestor "$base" "$GITHUB_SHA"
+          expected="$(printf '%s\trefs/heads/main\n%s\trefs/heads/testing\n' "$GITHUB_SHA" "$base" | sort)"
+          test "$(git ls-remote --heads origin | sort)" = "$expected"
+          # Explicit expected SHA on the only ref deleted; no force flag and no main update.
+          git push --atomic --force-with-lease=refs/heads/testing:"$base" origin :refs/heads/testing
+          test "$(git ls-remote --heads origin)" = "$(printf '%s\trefs/heads/main' "$GITHUB_SHA")"
