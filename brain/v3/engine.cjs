@@ -298,7 +298,7 @@ function open(dir=home){
      implementationAuthorized:false,releaseAuthorized:false};
     if(coordinated(job)){
      job.spec=spec;
-     job.dispatchPlan=team.plan(job,independent?[]:all(),verified,sampleFor);
+     job.dispatchPlan=team.plan(job,independent?[]:historyFor(job),verified,sampleFor);
     }
     job.taskContractVersion=taskContract(job).version;
     save(job);
@@ -307,20 +307,32 @@ function open(dir=home){
   }catch(error){db.exec('ROLLBACK');throw error;}
  }
  const all=()=>db.prepare('SELECT body FROM jobs ORDER BY p,json_extract(body,\'$.created\'),rowid').all().map(x=>JSON.parse(x.body));
+ // Filter exact journal metadata before returning large JSON bodies to JS.
+ // Preserve all() as the public full journal; eligibility and evidence checks
+ // still run against every returned candidate in the original stable order.
+ const activeJobs=()=>db.prepare(`SELECT body FROM jobs
+  WHERE json_extract(body,'$.status') IN ('RUNNING','QUEUED','PAUSED')
+  ORDER BY p,json_extract(body,'$.created'),rowid`).all().map(x=>JSON.parse(x.body));
+ const historyFor=j=>db.prepare(`SELECT body FROM jobs
+  WHERE json_extract(body,'$.source')=? AND json_extract(body,'$.scope')=?
+  AND json_extract(body,'$.mode')=? AND json_extract(body,'$.model')=?
+  AND json_extract(body,'$.workflowVersion')=?
+  ORDER BY p,json_extract(body,'$.created'),rowid`)
+  .all(j.source,j.scope,j.mode,j.model,j.workflowVersion).map(x=>JSON.parse(x.body));
  async function work({id,source,connect}){
   if(!/^[a-f0-9]{40}$/.test(source||'')||/^0{40}$/.test(source)||typeof connect!=='function')throw Error('Invalid source or provider');
   if(fixture){
    if(connect!==require('./provider.cjs').connect)denyLegacy();
    const current=admittedFixtureDirectory(dir);
    if(current.source!==source||JSON.stringify(current.prefixes)!==JSON.stringify(fixture.prefixes))denyLegacy();
-   const jobs=id?[get(id)]:all().filter(x=>['RUNNING','QUEUED','PAUSED'].includes(x.status));
+   const jobs=id?[get(id)]:activeJobs();
    if(jobs.some(j=>j.model!=='fixture'||j.scope!=='brain'||j.source!==source||typeof j.task!=='string'||
     !current.prefixes.some(p=>j.task.startsWith(p)&&j.task.slice(p.length).trim().length>=8)))denyLegacy();
   }
   const lock=new DatabaseSync(path.join(dir,'worker.sqlite'));
   try{
    lock.exec('BEGIN IMMEDIATE');
-   const active=all().filter(x=>['RUNNING','QUEUED','PAUSED'].includes(x.status));
+   const active=activeJobs();
    // An outdated job remains in the journal, but cannot block current-source work.
    for(const stale of active.filter(x=>x.source!==source||x.workflowVersion!==manifest.workflowVersion)){
     stale.status='STALE_SOURCE';stale.lastError='SOURCE_OR_WORKFLOW_CHANGED';stale.ownerReview=null;save(stale);
@@ -342,7 +354,7 @@ function open(dir=home){
    // Jobs waiting together can learn from their predecessors. Refresh once,
    // before any attempt, then retain this exact context across all retries.
    if(coordinated(j)&&!j.independent&&j.status==='QUEUED'&&!j.events.length&&!j.round){
-    j.dispatchPlan=team.plan(j,all(),verified,sampleFor);
+    j.dispatchPlan=team.plan(j,historyFor(j),verified,sampleFor);
     j.taskContractVersion=taskContract(j).version;
    }
    let provider;
@@ -355,9 +367,13 @@ function open(dir=home){
    j.identity=provider.identity;
    for(const e of j.events)if(e.state==='STARTED')e.state='INTERRUPTED';
    j.status='RUNNING';j.lastError=null;save(j);
-   const previous=all().filter(x=>x.id!==j.id&&!j.independent&&!x.independent&&x.model===j.model&&
-    (j.mode!=='team'||(team.compatible(j,x)&&team.similarity(j.task,x.task)>=60&&verified(x)))&&x.scope===j.scope&&x.identity===j.identity&&x.source===j.source&&x.mode===j.mode&&x.workflowVersion===j.workflowVersion&&x.status==='PROPOSAL').sort((a,b)=>b.updated-a.updated)[0];
-   j.memory??=Object.fromEntries(Object.entries(previous?.outputs||{}).map(([r,x])=>[r,x.note]));save(j);
+   if(j.memory==null){
+    const previous=j.independent?null:historyFor(j).filter(x=>x.id!==j.id&&!x.independent&&x.model===j.model&&
+     x.scope===j.scope&&x.identity===j.identity&&x.source===j.source&&x.mode===j.mode&&x.workflowVersion===j.workflowVersion&&x.status==='PROPOSAL'&&
+     (j.mode!=='team'||(team.compatible(j,x)&&team.similarity(j.task,x.task)>=60&&verified(x)))).sort((a,b)=>b.updated-a.updated)[0];
+    j.memory=Object.fromEntries(Object.entries(previous?.outputs||{}).map(([r,x])=>[r,x.note]));
+   }
+   save(j);
    // A saved result is reusable only for the same immutable input and its
    // own single completed output record. This is consistency, not authentication.
    const sample=sampleFor(j);

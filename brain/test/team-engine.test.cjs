@@ -602,3 +602,67 @@ test('measure real calls for six isolated workloads',async t=>{
   assert.deepEqual(counts,[15,15,16,19,18,30]);
  }
 });
+
+test('history prefilter preserves same-contract evidence without parsing unrelated terminal bodies',async t=>{
+ const {db,add}=setup(t);
+ const prior=add({scope:'target'});await db.work({source,id:prior.id,connect:fake(async(p,r)=>reply(r))});
+ const foreign=new Set();
+ for(let i=0;i<12;i++){
+  const j=add({scope:'other',mode:'solo',independent:true,task:'unrelated archive '+i});
+  await db.work({source,id:j.id,connect:fake(async(p,r)=>reply(r))});foreign.add(j.id);
+ }
+ let reads=0;
+ const original=JSON.parse;
+ JSON.parse=function(text,...args){
+  const value=original(text,...args);
+  if(value&&foreign.has(value.id))reads++;
+  return value;
+ };
+ try{
+  const q=add({scope:'target'});
+  const j=await db.work({source,id:q.id,connect:fake(async(p,r)=>reply(r))});
+  assert.equal(j.status,'PROPOSAL');assert.equal(j.memory.qa,'note-qa');
+  assert.equal(j.events.filter(e=>e.role.startsWith('review:')).length,7);
+  assert.equal(j.ownerApproved,false);t.diagnostic('Unrelated terminal journal bodies parsed: '+reads);
+  assert.equal(reads,0);
+ }finally{JSON.parse=original;}
+});
+
+test('resuming pinned memory never rereads a completed historical job',async t=>{
+ const {db,add}=setup(t);
+ const prior=add({scope:'target'});await db.work({source,id:prior.id,connect:fake(async(p,r)=>reply(r))});
+ const q=add({scope:'target'});const paused=await db.work({source,id:q.id,connect:fake(async(p,r)=>r==='designer'?{text:'invalid'}:reply(r))});
+ assert.equal(paused.status,'PAUSED');assert.equal(paused.memory.qa,'note-qa');
+ let reads=0;const original=JSON.parse;
+ JSON.parse=function(text,...args){const value=original(text,...args);if(value?.id===prior.id)reads++;return value;};
+ try{
+  const j=await db.work({source,id:q.id,connect:fake(async(p,r)=>reply(r))});
+  assert.equal(j.status,'PROPOSAL');assert.deepEqual(j.memory,paused.memory);
+  assert.equal(j.attempts['0-developer'],1);assert.equal(j.attempts['0-designer'],2);
+  assert.equal(j.events.filter(e=>e.role.startsWith('review:')).length,7);
+  t.diagnostic('Completed historical bodies parsed on resume: '+reads);assert.equal(reads,0);
+ }finally{JSON.parse=original;}
+});
+
+test('filtered history preserves stable ties and excludes a newer different provider identity',async t=>{
+ const {db,dir,add}=setup(t);
+ async function complete(tag,alternate=false){
+  const q=add({scope:'target',priority:2});
+  const base=fake(async(p,r)=>reply(tag+'-'+r));
+  const route=alternate?async()=>({...await base(),identity:'other-provider'}):base;
+  const j=await db.work({source,id:q.id,connect:route});
+  assert.equal(j.status,'PROPOSAL');return j;
+ }
+ const first=await complete('first');
+ const second=await complete('second');
+ const incompatible=await complete('other',true);
+ // The legacy stable sort prefers the first SQL row when updated ties.
+ mutateFixture(dir,first.id,j=>{j.created=100;j.updated=200;});
+ mutateFixture(dir,second.id,j=>{j.created=100;j.updated=200;});
+ mutateFixture(dir,incompatible.id,j=>{j.created=100;j.updated=300;});
+ const q=add({scope:'target',priority:2});
+ const j=await db.work({source,id:q.id,connect:fake(async(p,r)=>reply(r))});
+ assert.equal(j.status,'PROPOSAL');assert.equal(j.memory.qa,'note-first-qa');
+ assert.equal(j.events.filter(e=>e.role.startsWith('review:')).length,7);
+ assert.equal(j.ownerApproved,false);
+});
