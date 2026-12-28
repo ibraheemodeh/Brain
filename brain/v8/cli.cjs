@@ -29,6 +29,24 @@ async function main() {
     server.once('close', db.close);
     return;
   }
+  if (mode === 'idle-learning') {
+    const localPolicy=key=>{
+      const file=process.env[key];
+      if (!file) throw Error('Separate local policy required');
+      const stat=fs.lstatSync(file);
+      if (!stat.isFile() || stat.size>2097152) throw Error('Invalid local policy file');
+      return json(file);
+    };
+    if (!['init','status','nominate','review'].includes(param)) throw Error('Unknown idle command');
+    const policy=localPolicy('BRIAN_IDLE_POLICY');
+    const queue=require('./idle-learning.cjs').openQueue(process.env.BRIAN_IDLE_DB,policy,param==='init');
+    try {
+      if (param==='init'||param==='status') return queue.status();
+      const req=await input(),state=localPolicy('BRIAN_IDLE_STATE');
+      if (param==='nominate') return queue.nominate(req,state);
+      return queue.review(req,state,localPolicy('BRIAN_IDLE_REVIEW_POLICY'),localPolicy('BRIAN_MEMORY_POLICY'));
+    }finally{queue.close()}
+  }
   if (mode === 'memory-preflight' || mode === 'engine-trial') {
     if (param || !process.env.BRIAN_PORTABLE_POLICY) throw Error('Separate local policy required');
     const localPolicy=(file)=>{

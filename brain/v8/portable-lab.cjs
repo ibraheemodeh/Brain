@@ -106,4 +106,4 @@ function trial(packet,policy,splitPolicy) {
   return {status:blocked?'BLOCKED':'COMPARISON_ONLY',before,after,regressions,outstandingVetoes,
     split:{policyPin:split.splitPin,holdoutManifest:split.suite},rollbackReference:policy.before,activeEngineChanged:false,independentTruthVerified:false,...off};
 }
-module.exports={memory,trial,textKey};
+module.exports={memory,trial,textKey,engine};
