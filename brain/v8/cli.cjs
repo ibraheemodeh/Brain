@@ -43,6 +43,7 @@ async function main() {
     const splitPolicy=localPolicy(process.env.BRIAN_MEMORY_POLICY);
     return lab.trial(await input(),policy,splitPolicy);
   }
+  if (mode === 'dual-advice') return require('./dual-advisory.cjs').execute(param);
   if (mode === 'mechanics-brief') return require('./mechanics-brief.cjs').brief(await input(),param);
   if (mode === 'mechanics') {
     if (!process.env.BRIAN_MECHANICS_POLICY) throw Error('Independent frozen synthetic policy required');
