@@ -29,6 +29,20 @@ async function main() {
     server.once('close', db.close);
     return;
   }
+  if (mode === 'memory-preflight' || mode === 'engine-trial') {
+    if (param || !process.env.BRIAN_PORTABLE_POLICY) throw Error('Separate local policy required');
+    const localPolicy=(file)=>{
+      if (!file) throw Error('Separate local policy required');
+      const stat=fs.lstatSync(file);
+      if (!stat.isFile() || stat.size > 2097152) throw Error('Invalid local policy file');
+      return json(file);
+    };
+    const policy=localPolicy(process.env.BRIAN_PORTABLE_POLICY);
+    const lab=require('./portable-lab.cjs');
+    if (mode==='memory-preflight') return lab.memory(await input(),policy);
+    const splitPolicy=localPolicy(process.env.BRIAN_MEMORY_POLICY);
+    return lab.trial(await input(),policy,splitPolicy);
+  }
   if (mode === 'mechanics-brief') return require('./mechanics-brief.cjs').brief(await input(),param);
   if (mode === 'mechanics') {
     if (!process.env.BRIAN_MECHANICS_POLICY) throw Error('Independent frozen synthetic policy required');
