@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 const {createHash}=require('node:crypto');
 const {digest}=require('./standalone-scope.cjs');
+const {advise}=require('../review/lesson-advice.cjs');
 const {inspectPlan,buildPrecodeDraft,evaluatePrecodeGate}=require('../team/precode-review-gate.cjs');
 const identity=Object.freeze({repository:'ibraheemodeh/Brain',branch:'main',
  activeImport:'dc6b1df9b561ce6ef808ab02834c0ddac0926ddc',
@@ -112,6 +113,7 @@ function workspaceReview(root,mode,packet){
   if(!result.ok)return refuse(result.reason);
   check(admission(root,packet.identity).workspaceVersion===a.workspaceVersion,'ADMISSION_CHANGED');
   return {...result,workspaceVersion:a.workspaceVersion,workspaceBinding:a.binding,
+   ...(mode==='plan'?{reviewAdvice:advise(job.task.slice(a.taskPrefix.length))}:{}),
    ...(mode==='review'?{workspaceDecisionVersion:digest({workspace:a.binding,
     ownerDecisionVersion:result.ownerDecisionVersion})}:{}),...allFalse,
     readyForOwnerPresentation:false,fixtureOnly:true};

@@ -29,7 +29,7 @@ async function actual(t,opts={}){
  const db=open(path.join(env.root,'jobs'));
  let job;
  try{
-  const q=db.enqueue({task:(opts.prefix??scope.taskPrefix)+'Synthetic maintenance review fixture task',
+  const q=db.enqueue({task:(opts.prefix??scope.taskPrefix)+(opts.task??'Synthetic maintenance review fixture task'),
    source,scope:'brain',model:'fixture'});
   const tree=Object.fromEntries(FIELDS.map(k=>[k,'Synthetic plan for '+k]));
   tree.exclusionsAndLocks=opts.kind==='synthetic-locked-game'?'Preserve exact supplied locked flow. No visual restyle.':'Synthetic unlocked fixture only.';
@@ -200,4 +200,26 @@ test('dangling journal link refuses, unadmitted registries or escaping path decl
  assert.equal(workspaceReview(e.root,'plan',e.packet).reason,'ACTIVE_OR_UNCLEAN_JOB_JOURNAL');
  fs.unlinkSync(f);e.marker.projects[0].relativePath='projects/../fixture-alpha';fs.writeFileSync(e.file,JSON.stringify(e.marker));
  assert.equal(workspaceReview(e.root,'plan',e.packet).ok,false);
+});
+
+test('admitted offline plan returns task-specific advisory without changing databases, role contracts or authority',async t=>{
+ const e=await actual(t,{task:'Synthetic Windows path collision review fixture'});
+ const db=path.join(e.root,'jobs','work.sqlite'),before=sha(db);
+ const child=spawnSync(process.execPath,[path.join(__dirname,'../bin/workspace-review.cjs'),'plan','--sandbox',e.root],{input:JSON.stringify(e.packet),encoding:'utf8'});
+ assert.equal(child.status,0);
+ const plan=JSON.parse(child.stdout);assert.equal(plan.ok,true);
+ assert.equal(plan.reviewAdvice.status,'REVIEW_ADVICE_ONLY');
+ assert.deepEqual(plan.reviewAdvice.matched.map(x=>x.id),['QA-NATIVE-FINAL-PATH-BOUNDARY-v1']);
+ assert.deepEqual(plan.reviewAdvice.byRole.developer,['QA-NATIVE-FINAL-PATH-BOUNDARY-v1']);
+ assert.deepEqual(plan.reviewAdvice.byRole.qa,['QA-NATIVE-FINAL-PATH-BOUNDARY-v1']);
+ assert.deepEqual(plan.reviewAdvice.byRole.designer,[]);
+ assert.equal(plan.reviewAdvice.executionAuthority,false);
+ assert.equal(plan.implementationAuthorized,false);assert.equal(plan.ownerApproved,false);
+ const creative=design(plan);
+ const draft=workspaceReview(e.root,'draft',{...e.packet,creative});
+ assert.equal(draft.ok,true);assert.equal(Object.hasOwn(draft,'reviewAdvice'),false);
+ const review=workspaceReview(e.root,'review',{...e.packet,creative,reviews:combined(draft.version)});
+ assert.equal(review.ok,true);assert.equal(review.status,'FIXTURE_ONLY');
+ assert.equal(review.ownerApproved,false);assert.equal(review.implementationAuthorized,false);
+ assert.equal(sha(db),before);assert.deepEqual(fs.readdirSync(path.join(e.root,'projects/fixture-alpha')),[]);
 });

@@ -11,6 +11,7 @@
     "test": "node --test brain/test/*.test.cjs",
     "check": "node brain/bin/brain.cjs check",
     "workspace": "node brain/bin/workspace-review.cjs",
-    "snapshot": "node brain/bin/project-snapshot.cjs"
+    "snapshot": "node brain/bin/project-snapshot.cjs",
+    "advice": "node brain/bin/lesson-advice.cjs"
   }
 }
