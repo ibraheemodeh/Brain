@@ -46,6 +46,12 @@ async function main() {
     if (!process.env.BRIAN_RECEIPT_POLICY) throw Error('Explicit synthetic owner receipt policy required');
     return require('./receipt-review.cjs').review(await input(), json(process.env.BRIAN_RECEIPT_POLICY));
   }
+  if (mode === 'typed-packet' || mode === 'typed-check') {
+    if (!process.env.BRIAN_POLICY) throw Error('Explicit synthetic owner policy required');
+    if ((mode === 'typed-packet') !== Boolean(param)) throw Error('Role parameter only for typed-packet');
+    const trial=require('./typed-review.cjs').replay(await input(),json(process.env.BRIAN_POLICY));
+    return mode==='typed-packet'?trial.packet(param):trial.report();
+  }
   if (mode === 'gguf-council' || mode === 'gguf-bind') {
     if (!process.env.BRIAN_RECEIPT_POLICY || !process.env.BRIAN_POLICY)
       throw Error('Explicit synthetic owner policies required');
