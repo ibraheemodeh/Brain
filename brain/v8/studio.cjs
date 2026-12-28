@@ -87,4 +87,4 @@ function studio(input) {
     ownerApproved:false,executionAuthority:false,adopted:false,visualInspected:false,
     externalTruthVerified:false,originalityVerified:false};
 }
-module.exports = { studio };
+module.exports = { studio, audit, digest };

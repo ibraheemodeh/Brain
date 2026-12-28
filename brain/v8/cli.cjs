@@ -29,6 +29,11 @@ async function main() {
     server.once('close', db.close);
     return;
   }
+  if (mode === 'mechanics-brief') return require('./mechanics-brief.cjs').brief(await input(),param);
+  if (mode === 'mechanics') {
+    if (!process.env.BRIAN_MECHANICS_POLICY) throw Error('Independent frozen synthetic policy required');
+    return require('./mechanics.cjs').presentMechanics(await input(),json(process.env.BRIAN_MECHANICS_POLICY),param);
+  }
   if (mode === 'studio') return require('./visual-review.cjs').present(await input(),param);
   if (mode === 'paired') {
     const { first, second } = await input();
