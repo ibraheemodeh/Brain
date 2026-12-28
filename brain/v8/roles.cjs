@@ -27,6 +27,15 @@ function inspect(job, policy = {}, history = []) {
   if (policy.allowed && reports.auditor.changes?.some((f) => !policy.allowed.includes(f)))
     add('auditor', 'OWNER_SCOPE');
   const r = reports.researcher;
+  const recordPartial=(c,ref)=>{
+    const escaped=c.value.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');
+    if(new RegExp('(?<![\\p{L}\\p{N}])'+escaped+'(?![\\p{L}\\p{N}])','u').test(ref.quote))return;
+    add('researcher','PARTIAL_VALUE');
+    const bound=(s)=>s.length>240?{text:s.slice(0,240),truncated:true}:{text:s,truncated:false};
+    r.partialValuesTotal=(r.partialValuesTotal??0)+1;
+    const witnesses=r.partialValues??=[];
+    if(witnesses.length<16)witnesses.push({claim:bound(c.key),sourceId:bound(ref.id),expected:bound(c.value),quote:bound(ref.quote)});
+  };
   if (r && r.matches && !r.issues.length) {
     r.coverage = job.claims.map((c) => {
       const ids = r.matches.filter((m) => m.claim === c.key).map((m) => m.id);
@@ -39,20 +48,29 @@ function inspect(job, policy = {}, history = []) {
       );
       if (publishers.size < 2) add('researcher', 'SHARED_PUBLISHER');
       if (policy.since && dates[0] < policy.since) add('researcher', 'STALE_REFERENCE');
-      for (const ref of c.citations) {
-        const escaped = c.value.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
-        if (!new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'u').test(ref.quote)) {
-          add('researcher', 'PARTIAL_VALUE');
-          // Give the reviewing specialist the exact local witness, not just an issue label.
-          // Bound copied text: evidence is supplied data, not an externally verified claim.
-          const bound=(s)=>s.length>240?{text:s.slice(0,240),truncated:true}:{text:s,truncated:false};
-          r.partialValuesTotal=(r.partialValuesTotal??0)+1;
-          const witnesses=r.partialValues??=[];
-          if(witnesses.length<16)witnesses.push({claim:bound(c.key),sourceId:bound(ref.id),expected:bound(c.value),quote:bound(ref.quote)});
-        }
-      }
+      for (const ref of c.citations) recordPartial(c,ref);
       return { claim: c.key, sources: ids, oldest: dates[0], externalTruthVerified: false };
     });
+  }else if(r&&Array.isArray(r.matches)&&r.matches.length){
+    // An unrelated bad citation must not hide a proven partial-value match.
+    // Revisit only quotations for which the v7 matcher provides exact source evidence.
+    const matches=new Set(r.matches.map(m=>JSON.stringify([m.claim,m.id,m.offset,m.digest])));
+    const sources=new Map();
+    for(const s of job.sources)if(s&&text(s.id)&&text(s.body)){
+      const row={body:s.body,digest:hash(s.body)};
+      if(!sources.has(s.id))sources.set(s.id,[]);
+      sources.get(s.id).push(row);
+    }
+    for(const c of job.claims){
+      if(!c||!text(c.key)||!text(c.value)||!Array.isArray(c.citations)||c.citations.length<1||c.citations.length>128)continue;
+      for(const ref of c.citations){
+        if(!ref||!text(ref.id)||!text(ref.quote)||!ref.quote.includes(c.value))continue;
+        if((sources.get(ref.id)||[]).some(s=>{
+          const offset=s.body.indexOf(ref.quote);
+          return offset>=0&&matches.has(JSON.stringify([c.key,ref.id,offset,s.digest]));
+        }))recordPartial(c,ref);
+      }
+    }
   }
   const a = reports.architect;
   if (a?.order?.length) {

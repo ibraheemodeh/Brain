@@ -51,3 +51,43 @@ test('bounded researcher witness list preserves the total and blocker',()=>{
   assert.ok(r.issues.includes('PARTIAL_VALUE'));
   assert.equal(r.partialValuesTotal,17);assert.equal(r.partialValues.length,16);
 });
+test('unrelated invalid citation does not hide an independently matched partial value',()=>{
+  const p=structuredClone(byId.L3);
+  p.job.claims.find(c=>c.key==='new').citations[0].quote='new threshold 000';
+  const out=prepare(p.job,p.policy),r=out.reports.researcher;
+  assert.equal(out.status,'BLOCKED');
+  assert.deepEqual(new Set(r.issues),new Set(['UNSUPPORTED_QUOTE','NEED_TWO_DISTINCT_SOURCES','PARTIAL_VALUE']));
+  assert.equal(r.partialValuesTotal,1);
+  assert.deepEqual(r.partialValues,[{claim:{text:'priority',truncated:false},sourceId:{text:'source-a',truncated:false},expected:{text:'8',truncated:false},quote:{text:'priority threshold 80',truncated:false}}]);
+  assert.equal(r.externalTruthVerified,false);assert.equal(out.executionAuthority,false);assert.equal(out.ownerApproved,false);
+});
+test('an unvalidated partial-looking citation cannot become a diagnostic witness',()=>{
+  const p=structuredClone(byId.L1);
+  p.job.claims.find(c=>c.key==='priority').citations[0].quote='priority threshold 80';
+  const r=prepare(p.job,p.policy).reports.researcher;
+  assert.ok(r.issues.includes('UNSUPPORTED_QUOTE'));
+  assert.ok(!r.issues.includes('PARTIAL_VALUE'));
+  assert.equal(r.partialValues,undefined);
+});
+test('oversized rejected duplicate claim cannot borrow a validated citation witness',()=>{
+  const p=structuredClone(byId.L1);
+  const c=p.job.claims.find(c=>c.key==='priority');
+  c.value='80';
+  for(const ref of c.citations)ref.quote='priority threshold 80';
+  for(const s of p.job.sources)s.body=s.body.replace('priority threshold 8','priority threshold 80');
+  p.job.claims.push({key:'priority',value:'8',citations:Array.from({length:129},()=>structuredClone(c.citations[0]))});
+  const r=prepare(p.job,p.policy).reports.researcher;
+  assert.ok(r.issues.includes('INVALID_CLAIM'));
+  assert.ok(!r.issues.includes('PARTIAL_VALUE'));assert.equal(r.partialValues,undefined);
+});
+test('invalid duplicate source cannot lend unvalidated quote evidence',()=>{
+  const p=structuredClone(byId.L1);
+  const c=p.job.claims.find(c=>c.key==='priority');
+  c.citations[0].quote='priority threshold 80';
+  const s=structuredClone(p.job.sources.find(s=>s.id==='source-a'));
+  s.body=s.body.replace('priority threshold 8','priority threshold 80');
+  p.job.sources.push(s);
+  const r=prepare(p.job,p.policy).reports.researcher;
+  assert.ok(r.issues.includes('INVALID_SOURCE'));assert.ok(r.issues.includes('UNSUPPORTED_QUOTE'));
+  assert.ok(!r.issues.includes('PARTIAL_VALUE'));assert.equal(r.partialValues,undefined);
+});
