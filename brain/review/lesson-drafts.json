@@ -55,6 +55,24 @@
       "rootCause": "Tool and plugin dependency entry is mistaken for app lock verification.",
       "prevention": "Prove small synthetic runner entry through exact mode, required hooks and tool identity before large suite; changing scope invalidates readiness; setup failure stays separate from test result.",
       "reuseCheck": "Check tool bootstrap missing, hook missing, wrong mode, stale identity and successful entry."
+    },
+    {
+      "id": "QA-NATIVE-FINAL-PATH-BOUNDARY-v1",
+      "signature": "staging-path-success-masks-final-native-path-boundary",
+      "title": "Test final native path boundaries",
+      "failure": "A valid staged artifact can still fail at final native publication when the resolved destination crosses a platform boundary.",
+      "rootCause": "Staging success and generic filesystem validation are treated as proof of final native operation compatibility.",
+      "prevention": "Test the actual platform with ordinary, exact-threshold, longer destination and long source paths; preserve existing data on collision or invalid inputs; verify actual application completion and other-platform regressions on the same source.",
+      "reuseCheck": "Check staging only, final native boundary, long source, collision, invalid input, application completion and other-platform regression."
+    },
+    {
+      "id": "QA-MIXED-CLOCK-ASYNC-CONTINUATION-v1",
+      "signature": "blocking-real-async-observer-starves-fake-clock-owner-queue",
+      "title": "Drive both test scheduler domains",
+      "failure": "An integrated test can stall when a real asynchronous observer waits for an operation owned by a controlled test scheduler.",
+      "rootCause": "The observer waits for completion without cooperatively servicing the owning scheduler and native asynchronous I/O.",
+      "prevention": "Identify scheduler ownership; start the original operation once, drive both domains within a real-time bound, propagate terminal value or error, retain behavioral assertions, and do not equate timeout with cancellation. Preserve fixture ownership while operations remain pending.",
+      "reuseCheck": "Check single invocation, both scheduler domains, bounded wait, terminal failures, original assertions, timeout and pending resource cleanup."
     }
   ]
 }
