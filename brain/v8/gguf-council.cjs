@@ -9,9 +9,9 @@ const PIN = 'f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a';
 const NAME = 'qwen3-4b-gguf-lab';
 const profiles = Object.freeze({
   qa: 'Independently inspect the frozen oracle and exact inclusive interval endpoints. Derive boundary probes and a falsifying input; do not invent overlapping ranges or alter expectations.',
-  researcher: 'Compare exact claim boundaries, publisher independence, dates and citation snippets. Select a supplied fact and state a distinct reason. Block contradictory or missing support; do not claim external retrieval.',
+  researcher: 'Trace a specific claim to its supplied citations. Compare exact value, units, qualifier, publisher independence, dates and any conflicting context. Select a paired-citation fact when present, or the relevant supplied claim or citation for missing or conflicting evidence. Explain the relationship in new words, not by copying the fact. REVIEW only for consistent supplied support; BLOCK a specific contradiction or missing evidence. Never claim external retrieval or verified truth.',
   architect: 'Review prerequisites, cycles, trace criteria to components and rollback. Block unresolved dependencies; do not invent topology.',
-  developer: 'Review supplied rule ranges, inclusivity and boundary neighbors. Describe a minimal textual verification only; never produce executable changes.',
+  developer: 'Candidate rows are [inclusiveUpper,outputCode], not [start,end]. Integers range from -10000 to 10000. The first matching upper bound wins; the implicit lower bound is -10000 for the first row and previous inclusiveUpper + 1 afterward. Adjacent inclusive ranges do not overlap. Compare ranges and codes to explicit criteria; never invent a label-to-code mapping. BLOCK a concrete mismatch or unclear requirement, not a merely possible bug. Cite a relevant row and name a boundary test in next. Never produce executable changes.',
   designer: 'Review supplied mobile and desktop dimensions, scroll width, labels, focus, and state evidence. Metrics only; do not claim visual inspection.',
   auditor: 'Review actual manifest paths against effective allowed scope and locks, review-only constraints, cost and privacy. Veto unclear or unauthorized changes.',
   documentation: 'Review the supplied decision, distinct alternative and rollback against criteria. A trace marked proven false is not external verification; preserve that caveat. Block missing or contradictory supplied fields; never invent verification.',
@@ -43,7 +43,20 @@ function packetForLab(prompt) {
       walk(x);
     }
   }
-  walk(primary);
+  // Restrict these two roles to discriminating primary facts instead of generic task labels.
+  // All entries must still be exact substrings of the original primary record.
+  if(role==='researcher'){
+    const claims=Array.isArray(data.claims)?data.claims:[];
+    for(const c of claims)if(c&&Array.isArray(c.citations)&&c.citations.length>0)push(JSON.stringify(c.citations));
+    for(const c of claims){
+      if(c&&Array.isArray(c.citations))for(const ref of c.citations)if(ref){push(JSON.stringify(ref));push(ref.quote)};
+      if(c&&typeof c==='object')push(JSON.stringify(c));
+    }
+    for(const s of Array.isArray(data.sources)?data.sources:[])if(s){push(s.body);push(s.publisher);push(s.date)};
+  }else if(role==='developer'){
+    if(Array.isArray(data.candidate))for(const row of data.candidate)if(Array.isArray(row))push(JSON.stringify(row));
+    if(Array.isArray(data.criteria))for(const criterion of data.criteria)push(criterion);
+  }else walk(primary);
   const primaryText=JSON.stringify(primary);
   const usable=[...new Set([...facts].map(v=>primaryText.includes(v.trim())?v.trim():JSON.stringify(v.trim()).slice(1,-1)))]
     .filter(v=>v.length>=5&&v.length<=240&&primaryText.includes(v)).slice(0,16);
@@ -55,7 +68,9 @@ function packetForLab(prompt) {
     '. '+profiles[role]+'\n'+(data.reviewOnly?'Analysis only. No proposed edits.\n':'')+
     'Use BLOCK if evidence is missing or inconsistent. REVIEW means supplied checks are consistent for review only, not external proof, deployment or approval. '+
     'Return exactly decision|fact ID|brief English reason|brief next verification. '+
-    'The fact ID must refer to a primary supplied fact for this role, not teammate opinions.\nRecord: '+JSON.stringify(labData)+
+    'The fact ID must refer to a primary supplied fact for this role, not teammate opinions. ' +
+    (role==='researcher'?'Reason must explain what makes the supplied evidence support or fail the claim; never repeat the chosen fact verbatim. Next must name a concrete verification. ':'')+
+    '\nRecord: '+JSON.stringify(labData)+
     '\nPrimary facts: '+JSON.stringify(choices);
   if(Buffer.byteLength(instruction)>24000)throw Error('Context overflow');
   return {role, choices, instruction};
@@ -67,6 +82,7 @@ function parseLabOutput(raw,p){
   const bad=raw.length>400||parts.length!==4||!['BLOCK','REVIEW'].includes(decision)||
     !Object.hasOwn(p.choices,key)||!text(reason)||!text(next)||reason.length>96||next.length>96||next.trim().length<7;
   if(bad){if(veto)return {decision:'BLOCK'};throw Error('Malformed local response')}
+  if(decision==='REVIEW'&&p.role==='researcher'&&reason.trim().toLowerCase().replace(/\s+/g,' ')===p.choices[key].trim().toLowerCase().replace(/\s+/g,' '))throw Error('Repeated evidence is not reasoning');
   return {decision,reason,evidence:p.choices[key],next};
 }
 async function filePin(file,pin){

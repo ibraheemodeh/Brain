@@ -137,6 +137,33 @@ test('every explicit malformed BLOCK is preserved as a veto',()=>{
     assert.deepEqual(parseLabOutput(raw,p),{decision:'BLOCK'});
   assert.throws(()=>parseLabOutput('REVIEW|F01|'+ 'x'.repeat(97)+'|verify next',p));
 });
+test('developer receives actual candidate row semantics without QA oracle',async()=>{
+  const f=fixture(),events=[];
+  await run(f,{createEngine:mock(good,events)});
+  const p=events.find(x=>x?.role==='developer');
+  assert.match(p.instruction,/inclusiveUpper,outputCode/);assert.match(p.instruction,/first matching upper bound wins/);
+  assert.match(p.instruction,/never invent a label-to-code mapping/);
+  assert.doesNotMatch(p.instruction,/"oracle":/);
+  assert.equal(p.choices.F01,'[-1,-1]');assert.ok(Object.values(p.choices).includes('[4,0]'));
+  assert.ok(!Object.values(p.choices).includes(f.job.task));
+});
+test('researcher gets paired exact citations first and cannot merely repeat them',async()=>{
+  const f=fixture(),events=[];
+  const r=await run(f,{createEngine:mock(p=>{
+    if(p.role==='researcher'){
+      assert.equal(p.choices.F01,JSON.stringify(f.job.claims[0].citations));
+      assert.ok(!Object.values(p.choices).includes(f.job.task));
+      const evidence=Object.keys(p.choices).find(k=>p.choices[k]==='threshold 5');
+      assert.ok(evidence);
+      assert.throws(()=>parseLabOutput('REVIEW|'+evidence+'|THRESHOLD  5|Verify exact source',p));
+      assert.throws(()=>parseLabOutput('REVIEW|'+evidence+'|threshold 5|Verify exact source',p));
+      assert.equal(parseLabOutput('BLOCK|'+evidence+'|threshold 5|Verify exact source',p).decision,'BLOCK');
+      return 'REVIEW|F01|Two supplied sources support the same threshold|Check scope and publisher independently';
+    }
+    return good(p);
+  },events)});
+  assert.equal(r.status,'ADVISORY_ONLY');assert.equal(r.opinions.researcher.evidence,JSON.stringify(f.job.claims[0].citations));
+});
 test('proven cross-bundle mismatch outranks missing evidence',async()=>{
   const f=fixture();f.receipt.backupReceipt=null;f.receipt.proposedChanges.pop();
   const r=await run(f,{createEngine:deny});

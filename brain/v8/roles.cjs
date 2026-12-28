@@ -41,8 +41,15 @@ function inspect(job, policy = {}, history = []) {
       if (policy.since && dates[0] < policy.since) add('researcher', 'STALE_REFERENCE');
       for (const ref of c.citations) {
         const escaped = c.value.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
-        if (!new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'u').test(ref.quote))
+        if (!new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'u').test(ref.quote)) {
           add('researcher', 'PARTIAL_VALUE');
+          // Give the reviewing specialist the exact local witness, not just an issue label.
+          // Bound copied text: evidence is supplied data, not an externally verified claim.
+          const bound=(s)=>s.length>240?{text:s.slice(0,240),truncated:true}:{text:s,truncated:false};
+          r.partialValuesTotal=(r.partialValuesTotal??0)+1;
+          const witnesses=r.partialValues??=[];
+          if(witnesses.length<16)witnesses.push({claim:bound(c.key),sourceId:bound(ref.id),expected:bound(c.value),quote:bound(ref.quote)});
+        }
       }
       return { claim: c.key, sources: ids, oldest: dates[0], externalTruthVerified: false };
     });
