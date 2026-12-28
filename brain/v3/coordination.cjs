@@ -57,7 +57,7 @@ function analyze(task){
  const tokens=terms(task),scores=Object.fromEntries(specialists.map(r=>[r,0]));
  for(const w of tokens)if(owners.has(w))scores[owners.get(w)]++;
  const focus=specialists.filter(r=>scores[r]).sort((a,b)=>scores[b]-scores[a]);
- const urgent=[...tokens].some(w=>['urgent','critical','outage','عاجل','طارئ','توقف'].includes(w));
+ const urgent=require('../v7/intent.cjs').urgent(task);
  const complex=focus.length>=3||tokens.size>=35||scores.auditor>0;
  return {focus,lead:focus[0]||'brian',difficulty:complex?'high':focus.length===2||tokens.size>12?'medium':'low',
   priority:urgent?1:2};
@@ -151,6 +151,7 @@ function plan(job,others,verified,sampleFor){
   return [role,{samples:samples.length,rate}];
  }));
  const rank=r=>analysis.lead===r?3:analysis.focus.includes(r)?2:lessons.some(z=>z.role===r)?1:0;
+ // Availability only. Quality uses independently supplied outcomes in v7.
  const reviewOrder=[...specialists].sort((a,b)=>rank(b)-rank(a)||(reliability[b].rate??100)-(reliability[a].rate??100));
  return {...analysis,related,lessons,reliability,reviewOrder,regressions};
 }

@@ -1,0 +1,16 @@
+{
+  "sources": [
+    { "id": "js", "url": "https://registry.npmjs.org/playwright/1.62.1" },
+    { "id": "py", "url": "https://pypi.org/pypi/playwright/json" }
+  ],
+  "claims": [
+    {
+      "key": "package-name",
+      "value": "playwright",
+      "citations": [
+        { "id": "js", "quote": "\"name\":\"playwright\"" },
+        { "id": "py", "quote": "\"name\":\"playwright\"" }
+      ]
+    }
+  ]
+}

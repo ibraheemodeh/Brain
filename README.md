@@ -1,5 +1,9 @@
 # Brain — independent offline review workspace
 
+## Brian v7 | Local team review
+
+Run `npm run --silent v7 -- check < brain/v7/demo.json` with Node 22.13+ or 24. See [دليل الفريق والاختبارات](brain/v7/README.md) for the separate optional local inference, rendering, memory and batch routes. The historical commands below retain their original restrictions.
+
 The independent repository began with an exact standalone import of the owner-authored Brain program (136 published files under brain/); later reviewed improvements are preserved in append-only Git history. Source: Ibraheem Odeh, https://github.com/ibraheemodeh/fattet-l3bet/tree/d870aa2aba713651fd867a33c1e11db6e3816472/brain; branch brain/independent-lab; commit d870aa2aba713651fd867a33c1e11db6e3816472.
 
 ## Independent offline workspace entry point (review candidate)

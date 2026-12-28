@@ -1,0 +1,126 @@
+{
+  "project": "demo",
+  "revision": "r1",
+  "synthetic": true,
+  "task": "مراجعة تصنيف أولويات الصيانة",
+  "full": true,
+  "roles": [
+    "architect"
+  ],
+  "criteria": [
+    "urgent at five"
+  ],
+  "modules": [
+    {
+      "id": "queue",
+      "needs": [
+        "priority"
+      ],
+      "covers": []
+    },
+    {
+      "id": "priority",
+      "needs": [],
+      "covers": [
+        "urgent at five"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "a",
+      "url": "https://one.example/a",
+      "body": "Our sample: threshold 5",
+      "date": "2025-06-06"
+    },
+    {
+      "id": "b",
+      "url": "https://two.example/b",
+      "body": "Example policy: threshold 5",
+      "date": "2025-07-07"
+    }
+  ],
+  "claims": [
+    {
+      "key": "cutoff",
+      "value": "5",
+      "citations": [
+        {
+          "id": "a",
+          "quote": "threshold 5"
+        },
+        {
+          "id": "b",
+          "quote": "threshold 5"
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    [
+      4,
+      0
+    ],
+    [
+      10000,
+      1
+    ]
+  ],
+  "oracle": [
+    [
+      -10000,
+      4,
+      0
+    ],
+    [
+      5,
+      10000,
+      1
+    ]
+  ],
+  "before": {},
+  "after": {},
+  "paid": false,
+  "privateData": false,
+  "allowed": [],
+  "rollback": "Restore previous queue rule",
+  "decision": "Mark values >= 5 urgent",
+  "alternative": "Reject exclusive comparison because it skips 5",
+  "html": "<main dir=\"rtl\"><h1>أولوية الصيانة</h1><button>تحديث</button><p data-state=\"ready\">ready</p><p data-state=\"empty\">empty</p><p data-state=\"error\">error</p><p data-state=\"loading\">loading</p><p data-state=\"offline\">offline</p></main>",
+  "views": [
+    {
+      "width": 390,
+      "content": "e973e6cf59257a1f1b636a8960bfd4c0fcf5e152e70040498c5c9413955bb0e2",
+      "png": "cad5a7fdee3d4e40a974cccea3ba520e58dea280df1816f49e2d237af4dfaf02",
+      "scrollWidth": 390,
+      "controls": 1,
+      "tabStops": 1,
+      "unlabelled": 0,
+      "clipped": 0,
+      "states": [
+        "ready",
+        "empty",
+        "error",
+        "loading",
+        "offline"
+      ]
+    },
+    {
+      "width": 1440,
+      "content": "e973e6cf59257a1f1b636a8960bfd4c0fcf5e152e70040498c5c9413955bb0e2",
+      "png": "677dc6f5d5651ba873c084e958f60bf51f7f690d1255a5766feec54aa1772638",
+      "scrollWidth": 1440,
+      "controls": 1,
+      "tabStops": 1,
+      "unlabelled": 0,
+      "clipped": 0,
+      "states": [
+        "ready",
+        "empty",
+        "error",
+        "loading",
+        "offline"
+      ]
+    }
+  ]
+}

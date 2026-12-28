@@ -12,6 +12,7 @@
     "check": "node brain/bin/brain.cjs check",
     "workspace": "node brain/bin/workspace-review.cjs",
     "snapshot": "node brain/bin/project-snapshot.cjs",
-    "advice": "node brain/bin/lesson-advice.cjs"
+    "advice": "node brain/bin/lesson-advice.cjs",
+    "v7": "node brain/v7/cli.cjs"
   }
 }
