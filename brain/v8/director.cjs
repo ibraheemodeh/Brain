@@ -123,6 +123,10 @@ function prepare(j, policy, db) {
       out.blockers.push(...local.map(({kind,...v})=>v));
       out.status=previouslyBlocked||local.some(x=>x.kind==='BLOCKED')?'BLOCKED':'NEEDS_EVIDENCE';
     }
+    // A post-build receipt can never replace the pre-design owner handoff.
+    out.designGate={status:'STUDIO_REQUIRED',implementationAllowed:false,
+      required:['comparators','logic','concept PNG','independent reviews','explicit owner approval'],
+      reviewCommand:'studio',receiptIsApproval:false};
     out.productAcceptance={status:local.length?out.status:'CHECKS_ONLY',receipt:result??null,
       ...(local.length?{}:{contract:structuredClone(policy.productReview.contract)}),originalityVerified:false,executionAuthority:false};
   }

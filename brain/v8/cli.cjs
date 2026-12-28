@@ -29,6 +29,7 @@ async function main() {
     server.once('close', db.close);
     return;
   }
+  if (mode === 'studio') return require('./visual-review.cjs').present(await input(),param);
   if (mode === 'paired') {
     const { first, second } = await input();
     return require('./exam.cjs').paired(first, second);

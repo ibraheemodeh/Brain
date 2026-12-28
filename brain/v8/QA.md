@@ -134,3 +134,24 @@ node --test brain/test/{coordination-benchmark,coordination,lesson-advice,lesson
 - A synthetic receipt that previously clears the ordinary software checks is blocked by the owner-bound redesign product outcome check. A fully consistent synthetic fixture returns CHECKS_ONLY (not creativity certification).
 - V8 prepare/check/council and the existing receipt-check/GGUF preflight enforce scope; synthetic mock council tests exercise role-limited packets and show that missing evidence prevents model load. Mutating original caller inputs after QA cannot change the frozen purpose or concept reason seen by later roles. The fixed numeric compare/experiment and typed witness interfaces cannot be reused as product proof. No change to historical V3 prompts.
 - Local Node 24 run: 649/649 suite assertions passed, zero failed/skipped/cancelled; targeted 17/17 passed, existing check and demo passed. No real browser playback, live language-model quality improvement, independent human-reviewer authentication, or external truth is proved by this fixture. Actual product approval remains separate.
+
+## Offline design review study · 2026-12-28
+
+Base 08dfca728afaa228485b3dda42def2b88dc9536e, Node v24.24.0, CPU. The examiner ran matched probes before and after the changes. To repeat, export the base tree into a temporary directory with git archive, copy only the new field-exam.cjs into its brain/v8 folder and run node brain/v8/field-exam.cjs --matched-only there. Compare to the new tree using the same command. Input fingerprint 9516387ee801f9720df2ccf18002950c8b3d2e666abf9725d5ea70ac2a37c65d. Both cleared 3/3 clean controls.
+
+| Intended role | Matched finding | Before | After | Additional study probes |
+|---|---|---:|---:|---:|
+| Brian | duplicate goals | 0/3 | 3/3 | 6/6 |
+| Researcher | publisher aliases | 0/3 | 3/3 | 6/6 |
+| Architect | duplicate dependency | 0/3 | 3/3 | 6/6 |
+| Designer | comment masquerading as root RTL | 0/3 | 3/3 | 6/6 |
+| Developer | incomplete numeric domain | 3/3 | 3/3 | 6/6 |
+| QA | changed classification boundary | 3/3 | 3/3 | 6/6 |
+| Auditor | locked path | 3/3 | 3/3 | 6/6 |
+| Documentation | cosmetic alternative | 0/3 | 3/3 | 6/6 |
+
+One matched defect family per role, repeated in three settings. The additional column measures two separate fault families per role on the new interface, with no comparable prior score. No claims about general intelligence, creativity, independent agent identities or training. Reviewers are generated records. The initial outside review caught weak reasoning fields, a shortcut contradicting a guided proposal, partial number quotes and a false duplicate involving the != operator. Targeted probes were repeated after correction. These are development results and include retesting after feedback.
+
+Three scenarios increase in complexity from locker collection to bulletin revisions to branching cargo dispatch. All three simultaneous fault sets were assigned to the eight roles. All 21 individual dissent records blocked handoff. Separate work-product assertions matched 24/24 expected structured outputs. The EventTarget exercise ran 62 simulated clicks, cleared three controls and caught three deliberately broken handlers. Browser execution was unavailable here. No real player session, model benchmark or hosted CI run is claimed.
+
+Node suite 649 base, 683 candidate passing. Software assertions are separate from the protocol study. No production adoption. To reproduce the new study and see the case rows, follow [STUDIO.md](STUDIO.md).

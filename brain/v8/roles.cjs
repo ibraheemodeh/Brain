@@ -1,6 +1,18 @@
 'use strict';
 const { hash, text } = require('../v7/evidence.cjs');
 const { evaluate, roles } = require('../v7/team.cjs');
+// Preserve mathematical operators in decisions (e.g. > and >=).
+const label = s => typeof s === 'string' ? s.normalize('NFKC').toLowerCase()
+  .replace(/\p{Cf}/gu,'').replace(/\s+/gu,' ').trim().replace(/[.!?؟]+$/gu,'').trim() : '';
+function rootRTL(html) {
+  // Only accept an explicit direction on the root of the admitted HTML fragment.
+  const root = html.replace(/^\s*(?:(?:<!--[\s\S]*?-->|<!doctype html>)\s*)*/i,'')
+    .match(/^<[a-z][\w:-]*((?:[^>"']|"[^"]*"|'[^']*')*)>/i);
+  if (!root) return false;
+  const attrs = [...root[1].matchAll(/\s+([^\s=/>]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?/g)];
+  const dirs = attrs.filter(m=>m[1].toLowerCase()==='dir');
+  return dirs.length===1 && /^(?:"rtl"|'rtl'|rtl)$/i.test(dirs[0][2]);
+}
 const roster = [...roles, 'brian'];
 const next = {
   researcher: 'Verify the exact claim and obtain two independent sources.',
@@ -26,6 +38,7 @@ function inspect(job, policy = {}, history = []) {
   if (policy.readOnly && reports.auditor.changes?.length) add('auditor', 'OWNER_READ_ONLY');
   if (policy.allowed && reports.auditor.changes?.some((f) => !policy.allowed.includes(f)))
     add('auditor', 'OWNER_SCOPE');
+  if (new Set(job.criteria.map(label)).size !== job.criteria.length) add('brian','DUPLICATE_GOAL');
   const r = reports.researcher;
   const recordPartial=(c,ref)=>{
     const escaped=c.value.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');
@@ -43,7 +56,7 @@ function inspect(job, policy = {}, history = []) {
       const dates = sources.map((s) => s.date).sort();
       const publishers = new Set(
         sources.map(
-          (s) => s.publisher?.trim().toLowerCase() || new URL(s.url).hostname.replace(/^www\./, ''),
+          (s) => label(s.publisher).replace(/[^\p{L}\p{N}]/gu,'') || new URL(s.url).hostname.replace(/^www\./, ''),
         ),
       );
       if (publishers.size < 2) add('researcher', 'SHARED_PUBLISHER');
@@ -74,6 +87,11 @@ function inspect(job, policy = {}, history = []) {
   }
   const a = reports.architect;
   if (a?.order?.length) {
+    for (const m of job.modules) {
+      if (new Set(m.needs).size !== m.needs.length) add('architect','DUPLICATE_DEPENDENCY');
+      if (Array.isArray(m.covers) && m.covers.some(goal=>!job.criteria.includes(goal)))
+        add('architect','UNKNOWN_COVERAGE');
+    }
     const levels = new Map(),
       impact = new Set(job.changedModules || []);
     for (const id of impact) if (!a.order.includes(id)) add('architect', 'UNKNOWN_CHANGE');
@@ -105,7 +123,7 @@ function inspect(job, policy = {}, history = []) {
   const d = reports.designer;
   if (d?.renderEvidence) {
     if (new Set(job.views.map((v) => v.png)).size !== 2) add('designer', 'REUSED_IMAGE');
-    if (job.rtl === true && !/\bdir\s*=\s*["']rtl["']/i.test(job.html)) add('designer', 'RTL_MISSING');
+    if (job.rtl === true && !rootRTL(job.html)) add('designer', 'RTL_MISSING');
     d.perDevice = job.views.map((v) => ({
       width: v.width,
       overhang: v.scrollWidth - v.width,
@@ -143,9 +161,21 @@ function inspect(job, policy = {}, history = []) {
       action: !Object.hasOwn(job.before, path) ? 'add' : !Object.hasOwn(job.after, path) ? 'delete' : 'edit',
     }));
   }
+  if (Object.hasOwn(job,'journey')) {
+    if (!job.full || job.synthetic !== true || job.privateData !== false || job.paid !== false)
+      throw Error('Journey requires full synthetic review');
+    const analysis = require('./journey.cjs').journey(job.journey);
+    for (const [role,result] of Object.entries(analysis)) {
+      if (!reports[role]) throw Error('Journey requires all reviewers');
+      reports[role].journey = result;
+      for (const issue of result.issues) add(role,issue);
+    }
+  }
   const doc = reports.documentation;
-  if (text(job.decision) && job.decision.trim() === job.alternative?.trim())
+  if (text(job.decision) && label(job.decision) === label(job.alternative))
     add('documentation', 'IDENTICAL_ALTERNATIVE');
+  if (text(job.decision) && label(job.decision) === label(job.rollback))
+    add('documentation','IDENTICAL_ROLLBACK');
   doc.evidence = Object.entries(reports)
     .filter(([id]) => id !== 'documentation')
     .map(([id, v]) => ({ role: id, digest: hash(v), issues: [...v.issues] }));
