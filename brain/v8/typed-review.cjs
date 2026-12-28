@@ -17,6 +17,11 @@ const contracts={
 const flags={experimental:true,executionAuthority:false,ownerApproved:false,adopted:false,externalTruthVerified:false,durableVetoHistory:false};
 const own=(x)=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function startTrial(job,policy,asOf){
+  // The fixed numeric typed witness format cannot express product acceptance.
+  // Major redesign uses the receipt/director protocol instead of silently
+  // coercing a product role review into one numeric witness.
+  if(job&&(Object.hasOwn(job,'productMode')||Object.hasOwn(job,'productReceipt'))||
+     policy&&Object.hasOwn(policy,'productReview'))throw Error('Use product receipt protocol');
   if(!job||job.synthetic!==true||job.privateData!==false||job.paid!==false||job.full!==true)throw Error('Full synthetic review only');
   if(typeof asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(asOf)||new Date(asOf).toISOString().slice(0,10)!==asOf||asOf>new Date().toISOString().slice(0,10))throw Error('Explicit valid reference date required');
   if(Buffer.byteLength(JSON.stringify({job,policy}))>65536)throw Error('Typed bundle too large');

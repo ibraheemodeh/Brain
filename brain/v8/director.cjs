@@ -4,6 +4,8 @@ const { packet, generate } = require('../v7/local.cjs');
 const { localName } = require('../adapters/local-registry.cjs');
 const { inspect, next } = require('./roles.cjs');
 const { plan } = require('../v7/team.cjs');
+const products=require('./product-review.cjs');
+const receipts=require('./receipt-review.cjs');
 function policyFor(policy, project) {
   if (
     !policy ||
@@ -14,8 +16,11 @@ function policyFor(policy, project) {
     !policy.allowed.every(text) ||
     typeof policy.readOnly !== 'boolean' ||
     Object.keys(policy).some(
-      (k) => !['project', 'readOnly', 'locked', 'allowed', 'since', 'models'].includes(k),
+      (k) => !['project', 'readOnly', 'locked', 'allowed', 'since', 'models','productReview'].includes(k),
     ) ||
+    (Object.hasOwn(policy,'productReview')&&(!policy.productReview||
+      Object.keys(policy.productReview).sort().join()!=='buildCurrent,contract'||
+      !products.validPolicy(policy.productReview.contract,policy.productReview.buildCurrent))) ||
     (policy.since !== undefined &&
       (!/^\d{4}-\d\d-\d\d$/.test(policy.since) ||
         new Date(policy.since).toISOString().slice(0, 10) !== policy.since))
@@ -57,7 +62,7 @@ function briefing(j, out, runs) {
     const issues = out.blockers.filter((x) => x.owner === role).map((x) => x.issue);
     assignments.push({
       role,
-      task: out.plan.skills[role],
+      task: out.plan.skills[role]+(out.productAcceptance?' '+products.coaching[role]:''),
       issues,
       prior: [...new Set(past)].slice(0, 6),
       repeat: issues.filter((i) => past.includes(i)),
@@ -88,6 +93,39 @@ function prepare(j, policy, db) {
   const runs = db?.rows(j, 'run') || [];
   const out = inspect(j, policy, runs);
   if (policy.readOnly) out.plan.policy.readOnly = true;
+  // Explicit major redesign is set by the scoped intake, not inferred as authority
+  // from free text. An owner-required gate cannot be suppressed by the candidate.
+  if(Object.hasOwn(policy,'productReview')||Object.hasOwn(j,'productMode')||Object.hasOwn(j,'productReceipt')||products.explicitMajorRequest(j.task)){
+    const local=[];
+    const add=(issue,field,kind='BLOCKED')=>local.push({owner:'brian',issue,field,kind});
+    if(j.productMode!=='major-redesign')add('PRODUCT_SCOPE_REQUIRED','productMode');
+    if(j.synthetic!==true||j.privateData!==false||j.paid!==false||j.full!==true)
+      add('PRODUCT_FULL_SYNTHETIC_REQUIRED','job');
+    if(!policy.productReview)add('PRODUCT_OWNER_POLICY_REQUIRED','policy','NEEDS_EVIDENCE');
+    if(!j.productReceipt)add('PRODUCT_RECEIPT_REQUIRED','receipt','NEEDS_EVIDENCE');
+    let result;
+    if(policy.productReview&&j.productReceipt){
+      const effective={project:j.project,ownerScope:(policy.readOnly||out.plan.policy.readOnly)?'review_only':'proposal',
+        buildCurrent:policy.productReview.buildCurrent,allowedPaths:policy.allowed,
+        lockedPaths:[...new Set([...policy.locked,...(j.locked||[])])],requiresBackupForMigration:true,
+        product:policy.productReview.contract};
+      if(j.revision!==effective.buildCurrent)add('PRODUCT_BUILD_MISMATCH','revision');
+      result=receipts.review(j.productReceipt,effective);
+      for(const b of result.blockers)add('PRODUCT_'+b.rule,b.field,b.rule==='P2'?'NEEDS_EVIDENCE':result.status);
+      if(!result.blockers.some(b=>b.rule==='R0')){
+        const changes=out.reports.auditor?.changes;
+        if(!Array.isArray(changes)||JSON.stringify([...changes].sort())!==JSON.stringify([...j.productReceipt.proposedChanges].sort()))
+          add('PRODUCT_MANIFEST_MISMATCH','proposedChanges');
+      }
+    }
+    if(local.length){
+      const previouslyBlocked=out.blockers.length>0;
+      out.blockers.push(...local.map(({kind,...v})=>v));
+      out.status=previouslyBlocked||local.some(x=>x.kind==='BLOCKED')?'BLOCKED':'NEEDS_EVIDENCE';
+    }
+    out.productAcceptance={status:local.length?out.status:'CHECKS_ONLY',receipt:result??null,
+      ...(local.length?{}:{contract:structuredClone(policy.productReview.contract)}),originalityVerified:false,executionAuthority:false};
+  }
   out.brief = briefing(j, out, runs);
   out.memory = {
     warnings: out.brief.assignments.flatMap((a) => a.prior.map((issue) => ({ role: a.role, issue }))),
@@ -97,8 +135,14 @@ function prepare(j, policy, db) {
   return out;
 }
 async function council(j, policy, db, send = generate) {
+  // Freeze one private snapshot before any asynchronous provider/reviewer callback.
+  // A caller can retain references to both inputs; no later role may see edits
+  // after an earlier role reviewed the original contract.
+  [j,policy]=[j,policy].map(x=>structuredClone(x));
   if (j.synthetic !== true || j.privateData !== false || j.paid !== false) throw Error('Synthetic only');
   const out = prepare(j, policy, db);
+  if(out.productAcceptance&&out.blockers.length)
+    return {...out,opinions:{},attempts:[],routes:{},inference:'SKIPPED_ON_FAILED_PRODUCT_CHECKS'};
   const grades = db?.rows(j, 'grade') || [];
   const routes = Object.fromEntries(
     out.brief.reviewOrder.map((role) => [
@@ -176,6 +220,10 @@ function compare(j, patch, policy, db) {
   if (!patch || !Object.keys(patch).length || Object.keys(patch).some((k) => !permitted.includes(k)))
     throw Error('Invalid change scope');
   const base = prepare(j, policy, db);
+  // A product candidate cannot silently reuse before/after observations to claim
+  // acceptance of a different patch on the same build. Require a new owner-bound
+  // product record and build identity rather than this numeric compare helper.
+  if(base.productAcceptance)return {outcome:'REJECT',reason:'PRODUCT_NEW_BUILD_REQUIRED',adopted:false,executionAuthority:false};
   if (policy.readOnly || base.plan.policy.readOnly) throw Error('Read only');
   const trial = prepare({ ...j, ...patch }, policy, db);
   const keys = (o) => o.blockers.map((x) => x.owner + '/' + x.issue);
@@ -206,6 +254,7 @@ function experiment(j, policy, db) {
   const baseline = prepare(j, policy, db),
     q = baseline.reports.qa;
   if (
+    baseline.productAcceptance ||
     baseline.plan.policy.readOnly ||
     !j.synthetic ||
     !q?.failed ||

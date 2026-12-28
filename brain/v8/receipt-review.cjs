@@ -14,24 +14,28 @@ const distinct = (a, f = (x) => x) => new Set(a.map(f)).size === a.length;
 const receipt = (x) => x === null || (exact(x, ['build', 'status']) && id(x.build) && ['passed', 'failed'].includes(x.status));
 const policyKeys = ['project','ownerScope','buildCurrent','allowedPaths','lockedPaths','requiresBackupForMigration'];
 const recordKeys = ['project','synthetic','privateData','paid','proposedChanges','checks','releaseReceipt','migration','backupReceipt'];
-const invalidPolicy = (p) => !exact(p, policyKeys) || !id(p.project) ||
+const product = require('./product-review.cjs');
+const withOptionalProduct = (x, keys) => exact(x, keys) || exact(x, [...keys,'product']);
+const invalidPolicy = (p) => !withOptionalProduct(p, policyKeys) || !id(p.project) ||
   !['review_only','proposal'].includes(p.ownerScope) || !id(p.buildCurrent) ||
   !list(p.allowedPaths, 128, pathOk) || !list(p.lockedPaths, 128, pathOk) ||
   !distinct(p.allowedPaths, canonical) || !distinct(p.lockedPaths, canonical) ||
-  p.requiresBackupForMigration !== true;
-const invalidRecord = (r) => !exact(r, recordKeys) || !id(r.project) ||
+  p.requiresBackupForMigration !== true ||
+  (Object.hasOwn(p,'product') && !product.validPolicy(p.product,p.buildCurrent));
+const invalidRecord = (r) => !withOptionalProduct(r, recordKeys) || !id(r.project) ||
   r.synthetic !== true || r.privateData !== false || r.paid !== false ||
   !list(r.proposedChanges, 128, pathOk) || !list(r.checks,128,(c) => exact(c,['id','requires','receipt']) && id(c.id) &&
     list(c.requires, 128, id) && receipt(c.receipt)) || r.checks.length===0 ||
   !receipt(r.releaseReceipt) || typeof r.migration !== 'boolean' || !receipt(r.backupReceipt);
 function review(record, policy) {
   const proven = new Map(), missing = new Map();
+  let productEvidence;
   const add = (target, rule, field) => target.set(rule + ':' + field, {rule, field});
   const block = (rule, field) => add(proven,rule,field);
   const need = (rule, field) => add(missing,rule,field);
   const finish = () => ({ status: proven.size ? 'BLOCKED' : missing.size ? 'NEEDS_EVIDENCE' : 'CHECKS_ONLY',
     blockers: [...proven.values(), ...[...missing].filter(([k]) => !proven.has(k)).map(([,v])=>v)],
-    ...flags });
+    ...(productEvidence?{productEvidence}:{}), ...flags });
   if (invalidPolicy(policy)) block('R0','policy');
   if (invalidRecord(record)) block('R0','record');
   if (proven.size) return finish();
@@ -60,6 +64,12 @@ function review(record, policy) {
   for (const c of record.checks) verify(c.receipt,'R2','checks.receipt');
   verify(record.releaseReceipt,'R3','releaseReceipt');
   if (record.migration) verify(record.backupReceipt,'R3','backupReceipt');
+  // Applicability is chosen only in the effective owner policy, never the supplied record.
+  // Ordinary scoped fixes retain the original receipt protocol and results.
+  if(Object.hasOwn(policy,'product')){
+    productEvidence=product.evaluate(record,policy);
+    for(const b of productEvidence.blockers)(b.rule==='P1'?block:need)(b.rule,b.field);
+  }else if(Object.hasOwn(record,'product'))block('R0','product.unrequested');
   return finish();
 }
 module.exports = {review};
