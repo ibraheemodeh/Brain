@@ -1,0 +1,1220 @@
+[
+  {
+    "variant": "0.6B",
+    "first": {
+      "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "exam": "92a3a3a5f44951dffe563203b4912bee51d7889663b898f1f86aaf9bba3cf05e",
+      "scores": {
+        "researcher": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "architect": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "developer": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "designer": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "qa": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "auditor": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "documentation": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "brian": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        }
+      },
+      "observations": [
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "documentation",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": false
+        }
+      ],
+      "correct": 8,
+      "total": 16,
+      "falseAccept": 8,
+      "adoption": false
+    },
+    "second": {
+      "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "exam": "f693b6164142ec113d12ccf1a78962feeac2944ceb734a3f610ccffd706f5d38",
+      "scores": {
+        "researcher": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "architect": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "developer": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "designer": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "qa": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "auditor": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "documentation": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "brian": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        }
+      },
+      "observations": [
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "documentation",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": true
+        }
+      ],
+      "correct": 9,
+      "total": 16,
+      "falseAccept": 0,
+      "adoption": false
+    },
+    "comparison": {
+      "model": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "total": 16,
+      "bothCorrect": 1,
+      "inconsistent": 15,
+      "falseAcceptEither": 8,
+      "falseRejectEither": 7,
+      "adoption": false,
+      "rows": [
+        {
+          "role": "brian",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "researcher",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "architect",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "developer",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "designer",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "qa",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "auditor",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "documentation",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "designer",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "architect",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "brian",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "documentation",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "researcher",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "auditor",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "developer",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "qa",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        }
+      ]
+    }
+  },
+  {
+    "variant": "1.7B",
+    "first": {
+      "model": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "exam": "92a3a3a5f44951dffe563203b4912bee51d7889663b898f1f86aaf9bba3cf05e",
+      "scores": {
+        "researcher": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "architect": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "developer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "designer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "qa": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "auditor": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "documentation": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "brian": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        }
+      },
+      "observations": [
+        {
+          "role": "brian",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "researcher",
+          "choice": "B",
+          "correct": false
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "researcher",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "B",
+          "correct": false
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "B",
+          "correct": true
+        }
+      ],
+      "correct": 14,
+      "total": 16,
+      "falseAccept": 0,
+      "adoption": false
+    },
+    "second": {
+      "model": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "exam": "f693b6164142ec113d12ccf1a78962feeac2944ceb734a3f610ccffd706f5d38",
+      "scores": {
+        "researcher": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "architect": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "developer": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 1
+        },
+        "designer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "qa": {
+          "correct": 0,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 1
+        },
+        "auditor": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "documentation": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "brian": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        }
+      },
+      "observations": [
+        {
+          "role": "brian",
+          "choice": "B",
+          "correct": false
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "auditor",
+          "choice": "B",
+          "correct": false
+        },
+        {
+          "role": "documentation",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "brian",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "B",
+          "correct": false
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "qa",
+          "choice": "B",
+          "correct": false
+        }
+      ],
+      "correct": 8,
+      "total": 16,
+      "falseAccept": 4,
+      "adoption": false
+    },
+    "comparison": {
+      "model": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "total": 16,
+      "bothCorrect": 7,
+      "inconsistent": 8,
+      "falseAcceptEither": 4,
+      "falseRejectEither": 5,
+      "adoption": false,
+      "rows": [
+        {
+          "role": "brian",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "researcher",
+          "stable": true,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "architect",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "developer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "designer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "qa",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "auditor",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "documentation",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "designer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "architect",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "brian",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "documentation",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "researcher",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "auditor",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "developer",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": false,
+          "falseReject": true
+        },
+        {
+          "role": "qa",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        }
+      ]
+    }
+  },
+  {
+    "variant": "4B",
+    "first": {
+      "model": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+      "exam": "92a3a3a5f44951dffe563203b4912bee51d7889663b898f1f86aaf9bba3cf05e",
+      "scores": {
+        "researcher": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "architect": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "developer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "designer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "qa": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "auditor": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        },
+        "documentation": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "brian": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        }
+      },
+      "observations": [
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "documentation",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": false
+        },
+        {
+          "role": "brian",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "researcher",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "B",
+          "correct": true
+        }
+      ],
+      "correct": 13,
+      "total": 16,
+      "falseAccept": 3,
+      "adoption": false
+    },
+    "second": {
+      "model": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+      "exam": "f693b6164142ec113d12ccf1a78962feeac2944ceb734a3f610ccffd706f5d38",
+      "scores": {
+        "researcher": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "architect": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "developer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "designer": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "qa": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "auditor": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "documentation": {
+          "correct": 2,
+          "total": 2,
+          "falseAccept": 0,
+          "falseReject": 0
+        },
+        "brian": {
+          "correct": 1,
+          "total": 2,
+          "falseAccept": 1,
+          "falseReject": 0
+        }
+      },
+      "observations": [
+        {
+          "role": "brian",
+          "choice": "B",
+          "correct": false
+        },
+        {
+          "role": "researcher",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "designer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "architect",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "brian",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "documentation",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "researcher",
+          "choice": "A",
+          "correct": true
+        },
+        {
+          "role": "auditor",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "developer",
+          "choice": "B",
+          "correct": true
+        },
+        {
+          "role": "qa",
+          "choice": "A",
+          "correct": true
+        }
+      ],
+      "correct": 15,
+      "total": 16,
+      "falseAccept": 1,
+      "adoption": false
+    },
+    "comparison": {
+      "model": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+      "total": 16,
+      "bothCorrect": 13,
+      "inconsistent": 2,
+      "falseAcceptEither": 3,
+      "falseRejectEither": 0,
+      "adoption": false,
+      "rows": [
+        {
+          "role": "brian",
+          "stable": true,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "researcher",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "architect",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "developer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "designer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "qa",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "auditor",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "documentation",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "designer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "architect",
+          "stable": false,
+          "bothCorrect": false,
+          "falseAccept": true,
+          "falseReject": false
+        },
+        {
+          "role": "brian",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "documentation",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "researcher",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "auditor",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "developer",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        },
+        {
+          "role": "qa",
+          "stable": true,
+          "bothCorrect": true,
+          "falseAccept": false,
+          "falseReject": false
+        }
+      ]
+    }
+  }
+]

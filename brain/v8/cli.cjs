@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+'use strict';
+const fs = require('node:fs'),
+  path = require('node:path');
+const { prepare, council, compare } = require('./director.cjs');
+const { open, restore } = require('./ledger.cjs');
+const { portfolio } = require('../v7/team.cjs');
+const { manifest } = require('../v7/manifest.cjs');
+const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const file = process.env.BRIAN_DB || 'brian-v8.local.sqlite';
+async function input() {
+  const a = [];
+  let n = 0;
+  for await (const chunk of process.stdin) {
+    if ((n += chunk.length) > 2097152) throw Error('Oversize input');
+    a.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(a).toString());
+}
+async function main() {
+  process.umask(0o077);
+  const [mode, param, ...extra] = process.argv.slice(2);
+  if (extra.length) throw Error('Unknown argument');
+  if (mode === 'restore') return restore(param, file);
+  if (mode === 'dashboard') {
+    const db = open(file, true);
+    const server = require('./server.cjs').serve(db);
+    server.once('listening', () => console.log('http://127.0.0.1:' + server.address().port));
+    server.once('close', db.close);
+    return;
+  }
+  if (mode === 'paired') {
+    const { first, second } = await input();
+    return require('./exam.cjs').paired(first, second);
+  }
+  if (mode === 'exam') {
+    const result = await require('./exam.cjs').run(process.env.BRIAN_GGUF, process.env.BRIAN_GGUF_SHA256);
+    const db = open(file);
+    try {
+      return { ...result, history: db.examResult(result) };
+    } finally {
+      db.close();
+    }
+  }
+  if (mode === 'drill') return require('./drill.cjs').exercise();
+  if (mode === 'demo') return prepare(require('../v7/demo.json'), require('./demo-policy.json'));
+  if (
+    !['check', 'batch', 'snapshot', 'council', 'compare', 'report', 'backup', 'rate', 'experiment'].includes(
+      mode,
+    )
+  )
+    throw Error('Unknown command');
+  const db = open(file, ['report', 'backup'].includes(mode));
+  try {
+    if (mode === 'report') return db.report(Number(param || 7));
+    if (mode === 'backup') return db.backup(param);
+    const value = await input();
+    if (mode === 'rate') return db.rate(value);
+    const cfg = json(process.env.BRIAN_POLICY || path.join(__dirname, 'demo-policy.json'));
+    const policies = Array.isArray(cfg) ? cfg : [cfg];
+    function resolve(job) {
+      const matches = policies.filter((p) => p.project === job.project);
+      if (matches.length !== 1) throw Error('Missing project policy');
+      return matches[0];
+    }
+    if (mode === 'experiment') return require('./director.cjs').experiment(value, resolve(value), db);
+    if (mode === 'compare') return compare(value.job, value.patch, resolve(value.job), db);
+    const run = async (j) => {
+      const p = resolve(j);
+      const out =
+        mode === 'council'
+          ? await council(j, p, db)
+          : mode === 'batch'
+            ? await require('./worker.cjs').checkInWorker(j, p, db)
+            : prepare(j, p, db);
+      out.newResult = db.record(j, out);
+      return out;
+    };
+    if (mode === 'batch') return await portfolio(value, run);
+    if (mode === 'snapshot')
+      return await run({
+        ...value.job,
+        before: manifest(value.beforeRoot),
+        after: manifest(value.afterRoot),
+      });
+    return await run(value);
+  } finally {
+    db.close();
+  }
+}
+main()
+  .then((x) => {
+    if (x === undefined) return;
+    console.log(JSON.stringify(x, null, 2));
+    if ([x].flat().some((v) => v.status === 'BLOCKED' || v.outcome === 'REJECT')) process.exitCode = 2;
+  })
+  .catch(() => {
+    console.error('Brian v8 refused. Verify command, owner policy, input and local dependencies.');
+    process.exitCode = 1;
+  });

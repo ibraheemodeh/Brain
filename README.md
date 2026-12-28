@@ -1,5 +1,9 @@
 # Brain — independent offline review workspace
 
+## Brian v8 | Team operations
+
+Run `npm run --silent v8 -- demo` on Node 22.13+ or 24 for a no-write review. [دليل الإدارة ولوحة المتابعة](brain/v8/README.md) · [نتائج الاختبارات والمقارنة](brain/v8/QA.md)
+
 ## Brian v7 | Local team review
 
 Run `npm run --silent v7 -- check < brain/v7/demo.json` with Node 22.13+ or 24. See [دليل الفريق والاختبارات](brain/v7/README.md) for the separate optional local inference, rendering, memory and batch routes. The historical commands below retain their original restrictions.
