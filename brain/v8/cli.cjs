@@ -29,6 +29,24 @@ async function main() {
     server.once('close', db.close);
     return;
   }
+  if (mode === 'roundtable') {
+    const localPolicy=key=>{
+      const file=process.env[key];
+      if(!file)throw Error('Separate local policy required');
+      const stat=fs.lstatSync(file);
+      if(!stat.isFile()||stat.size>2097152)throw Error('Invalid local policy');
+      return json(file);
+    };
+    if(!['init','status','offer','submit'].includes(param))throw Error('Unknown roundtable mode');
+    const policy=localPolicy('BRIAN_ROUNDTABLE_POLICY');
+    const q=require('./roundtable.cjs').openRoundtable(process.env.BRIAN_ROUNDTABLE_DB,policy,param==='init');
+    try{
+      if(param==='init'||param==='status')return q.status();
+      if(param==='offer')return q.offer(localPolicy('BRIAN_ROUNDTABLE_STATE'));
+      const receipt=await input();
+      return q.submit(receipt,localPolicy('BRIAN_ROUNDTABLE_CAPTURE'),localPolicy('BRIAN_ROUNDTABLE_STATE'));
+    }finally{q.close()}
+  }
   if (mode === 'idle-learning') {
     const localPolicy=key=>{
       const file=process.env[key];

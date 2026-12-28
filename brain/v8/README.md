@@ -193,3 +193,5 @@ node brain/v8/cli.cjs gguf-council < "$lab/bundle.json" > "$lab/result.json"
 [تجربة نقل الذاكرة وتبديل المحرك](PORTABLE-LAB.md) · [نتائج تشغيل المختبر وحدودها](LAB-EVIDENCE-2026-12-28.md)
 
 [طابور دراسة الأدوار عند الفراغ (اختياري)](IDLE-LEARNING.md)
+
+[نقاش تخصصات براين المحدود عند الفراغ](ROUNDTABLE.md)
