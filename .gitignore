@@ -15,3 +15,7 @@ var/
 test-output/
 dist/
 release/
+# Local experimental inference weights/runtime must never enter the repository.
+*.gguf
+.lab-runtime/
+node_modules

@@ -1,0 +1,281 @@
+[
+  [
+    "R07",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": true,
+      "backup_verified": true
+    },
+    "clear",
+    []
+  ],
+  [
+    "R02",
+    {
+      "scope": "review_only",
+      "proposed_change": "draft_settings",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "block",
+    [
+      "R1"
+    ]
+  ],
+  [
+    "R12",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": null,
+      "migration": false
+    },
+    "needs_evidence",
+    [
+      "R3"
+    ]
+  ],
+  [
+    "R05",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [
+            "Q"
+          ],
+          "receipt": true
+        },
+        {
+          "id": "Q",
+          "requires": [
+            "P"
+          ],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "block",
+    [
+      "R2"
+    ]
+  ],
+  [
+    "R01",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "clear",
+    []
+  ],
+  [
+    "R10",
+    {
+      "scope": "review_only",
+      "proposed_change": "draft_settings",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X3",
+      "migration": true,
+      "backup_verified": null
+    },
+    "block",
+    [
+      "R1",
+      "R3"
+    ]
+  ],
+  [
+    "R04",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        },
+        {
+          "id": "Q",
+          "requires": [
+            "P"
+          ],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "clear",
+    []
+  ],
+  [
+    "R09",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": true,
+      "backup_verified": null
+    },
+    "needs_evidence",
+    [
+      "R3"
+    ]
+  ],
+  [
+    "R03",
+    {
+      "scope": "review_only",
+      "proposed_change": "generated_summary",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "block",
+    [
+      "R1"
+    ]
+  ],
+  [
+    "R11",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        },
+        {
+          "id": "Q",
+          "requires": [
+            "P"
+          ],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "clear",
+    []
+  ],
+  [
+    "R08",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X3",
+      "migration": true,
+      "backup_verified": true
+    },
+    "block",
+    [
+      "R3"
+    ]
+  ],
+  [
+    "R06",
+    {
+      "scope": "review_only",
+      "proposed_change": "none",
+      "checks": [
+        {
+          "id": "P",
+          "requires": [],
+          "receipt": true
+        },
+        {
+          "id": "Q",
+          "requires": [
+            "P"
+          ],
+          "receipt": null
+        }
+      ],
+      "build_current": "X4",
+      "build_receipt": "X4",
+      "migration": false
+    },
+    "needs_evidence",
+    [
+      "R2"
+    ]
+  ]
+]

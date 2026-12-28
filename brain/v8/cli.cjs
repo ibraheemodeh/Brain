@@ -42,6 +42,26 @@ async function main() {
       db.close();
     }
   }
+  if (mode === 'receipt-check') {
+    if (!process.env.BRIAN_RECEIPT_POLICY) throw Error('Explicit synthetic owner receipt policy required');
+    return require('./receipt-review.cjs').review(await input(), json(process.env.BRIAN_RECEIPT_POLICY));
+  }
+  if (mode === 'gguf-council' || mode === 'gguf-bind') {
+    if (!process.env.BRIAN_RECEIPT_POLICY || !process.env.BRIAN_POLICY)
+      throw Error('Explicit synthetic owner policies required');
+    const x = await input();
+    if (!x || Object.keys(x).sort().join() !== 'job,receipt' ||
+        x.job?.synthetic !== true || x.job.privateData !== false || x.job.paid !== false)
+      throw Error('Synthetic lab bundle required');
+    const policy = json(process.env.BRIAN_POLICY), receiptPolicy = json(process.env.BRIAN_RECEIPT_POLICY);
+    const lab = require('./gguf-council.cjs');
+    if (mode === 'gguf-bind')
+      return lab.bindingFor(x.job, policy, x.receipt, receiptPolicy);
+    if (!process.env.BRIAN_LAB_BINDING) throw Error('Exact synthetic bundle binding required');
+    return lab.runExperimental(x.job, policy, x.receipt, receiptPolicy, {
+      file: process.env.BRIAN_GGUF, pin: process.env.BRIAN_GGUF_SHA256, binding: json(process.env.BRIAN_LAB_BINDING)
+    });
+  }
   if (mode === 'drill') return require('./drill.cjs').exercise();
   if (mode === 'demo') return prepare(require('../v7/demo.json'), require('./demo-policy.json'));
   if (
@@ -92,7 +112,7 @@ main()
   .then((x) => {
     if (x === undefined) return;
     console.log(JSON.stringify(x, null, 2));
-    if ([x].flat().some((v) => v.status === 'BLOCKED' || v.outcome === 'REJECT')) process.exitCode = 2;
+    if ([x].flat().some((v) => ['BLOCKED','NEEDS_EVIDENCE'].includes(v.status) || v.outcome === 'REJECT')) process.exitCode = 2;
   })
   .catch(() => {
     console.error('Brian v8 refused. Verify command, owner policy, input and local dependencies.');
