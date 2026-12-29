@@ -29,6 +29,22 @@ async function main() {
     server.once('close', db.close);
     return;
   }
+  if (mode === 'role-exercise') {
+    const localPolicy=key=>{
+      const file=process.env[key];
+      if(!file)throw Error('Separate exercise policy required');
+      const stat=fs.lstatSync(file);
+      if(!stat.isFile()||stat.size>2097152)throw Error('Invalid local exercise policy');
+      return json(file);
+    };
+    if(!['packet','verify'].includes(param))throw Error('Unknown role exercise mode');
+    const policy=localPolicy('BRIAN_EXERCISE_POLICY');
+    const lab=require('./role-exercise.cjs');
+    if(param==='packet')return lab.packet(policy);
+    const result=lab.verify(await input(),policy,localPolicy('BRIAN_EXERCISE_CAPTURE'));
+    if(result.status==='HOLD')process.exitCode=2;
+    return result;
+  }
   if (mode === 'roundtable') {
     const localPolicy=key=>{
       const file=process.env[key];

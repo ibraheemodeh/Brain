@@ -195,3 +195,5 @@ node brain/v8/cli.cjs gguf-council < "$lab/bundle.json" > "$lab/result.json"
 [طابور دراسة الأدوار عند الفراغ (اختياري)](IDLE-LEARNING.md)
 
 [نقاش تخصصات براين المحدود عند الفراغ](ROUNDTABLE.md)
+
+[فاحص تمارين منطق المطور والمعماري والجودة](ROLE-EXERCISE-VERIFIER.md)
